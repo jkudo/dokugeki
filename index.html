@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>化学物質 暗記カード</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Sans', 'Meiryo', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            border: 2px solid #e94560;
+            background: transparent;
+            color: #fff;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .mode-btn:hover, .mode-btn.active {
+            background: #e94560;
+            transform: scale(1.05);
+        }
+
+        .progress-bar {
+            width: 100%;
+            max-width: 500px;
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .stats {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #e94560;
+        }
+
+        .card-container {
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            width: 100%;
+            min-height: 280px;
+            background: linear-gradient(145deg, #1e3a5f, #0d2137);
+            border: 2px solid rgba(233, 69, 96, 0.3);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            user-select: none;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+        }
+
+        .card:active {
+            transform: translateY(0);
+        }
+
+        .card-section {
+            margin: 15px 0;
+            padding: 20px;
+            border-radius: 15px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .description-section {
+            background: rgba(233, 69, 96, 0.15);
+            border: 1px solid rgba(233, 69, 96, 0.3);
+        }
+
+        .answer-section {
+            background: rgba(74, 222, 128, 0.15);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+            opacity: 0;
+            transform: translateY(10px);
+            display: none;
+        }
+
+        .answer-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+            display: block;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .section-content {
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+
+        .answer-section .section-content {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #4ade80;
+        }
+
+        .hint {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-shuffle {
+            background: linear-gradient(145deg, #a78bfa, #8b5cf6);
+            color: #fff;
+        }
+
+        .btn-reset {
+            background: linear-gradient(145deg, #6b7280, #4b5563);
+            color: #fff;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .complete-screen {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(145deg, #1e3a5f, #0d2137);
+            border-radius: 20px;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .complete-screen h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #4ade80;
+        }
+
+        .complete-stats {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .state-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .state-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transition: all 0.3s;
+        }
+
+        .state-dot.active {
+            background: #e94560;
+            box-shadow: 0 0 10px #e94560;
+        }
+
+        .state-dot.done {
+            background: #4ade80;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 化学物質 暗記カード</h1>
+
+    <div class="mode-selector">
+        <button class="mode-btn active" onclick="toggleDirection()">
+            <span id="direction-text">説明→物質名</span>
+        </button>
+        <button class="mode-btn" onclick="shuffleCards()">🔀 シャッフル</button>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-value"><span id="current">1</span> / <span id="total">0</span></div>
+            <div>進捗</div>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div class="state-indicator">
+            <div class="state-dot" id="dot-desc"></div>
+            <div class="state-dot" id="dot-answer"></div>
+        </div>
+
+        <div class="card-container">
+            <div class="card" id="card" onclick="advance()">
+                <div class="card-section description-section" id="description-section">
+                    <div class="section-label" id="desc-label">説明</div>
+                    <div class="section-content" id="desc-content"></div>
+                </div>
+                <div class="card-section answer-section" id="answer-section">
+                    <div class="section-label" id="answer-label">物質名</div>
+                    <div class="section-content" id="answer-content"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hint" id="hint-text">
+            クリック または Enter で進む
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-reset" onclick="resetGame()">🔄 リセット</button>
+        </div>
+    </div>
+
+    <div class="complete-screen" id="complete-screen">
+        <h2>🎉 完了！</h2>
+        <div class="complete-stats">
+            <p>全 <strong id="final-total">0</strong> 問 完了</p>
+        </div>
+        <div class="controls">
+            <button class="btn btn-reset" onclick="resetGame()">🔄 最初から</button>
+        </div>
+    </div>
+
+    <script>
+        const data = [
+            { description: "ニンニク臭、50℃で発火", name: "黄燐" },
+            { description: "種々の形で存在、金属光沢", name: "硫素" },
+            { description: "ガラスを腐食", name: "弗化水素" },
+            { description: "無色透明の液体、湿った空気中で著しく発煙、刺激臭", name: "塩酸" },
+            { description: "強い酸化力と還元力を併有", name: "過酸化水素" },
+            { description: "金、白金その他白金属を除く諸金属を溶解", name: "硝酸" },
+            { description: "白色、結晶性の固い塊、空気中で潮解", name: "水酸化ナトリウム" },
+            { description: "ニトロベンゾールの臭気をもち、苦味", name: "ピクリン酸" },
+            { description: "揮発性の液体、エチルアルコールに似た臭気", name: "メタノール" },
+            { description: "高濃度のものは猛烈に水を吸収", name: "硫酸" },
+            { description: "褐色の液体、ニンニク臭、遅効性の殺虫剤", name: "パラチオン" },
+            { description: "液体、青酸臭を帯び、青紫色の炎", name: "シアン化水素" },
+            { description: "常温で液状のただ一つの金属", name: "水銀" },
+            { description: "油状液体、空気中で速やかに褐変", name: "ニコチン" },
+            { description: "結晶、水に溶けにくく、可燃物と摩擦で爆発", name: "塩素酸カリウム" },
+            { description: "金属光沢ある銀白色の金属、水と反応して水素発生", name: "カリウム" },
+            { description: "オルト・メタ・パラの三異性体、水にわずかに溶け混濁", name: "クレゾール" },
+            { description: "橙色結晶、潮解性、水に溶けやすい", name: "重クロム酸ナトリウム" },
+            { description: "可燃性ベンゼン臭を有する液体", name: "トルエン" },
+            { description: "白色結晶性粉末、石炭酸臭とかすかな灼け味", name: "ベタナフトール" },
+            { description: "白色等軸晶の塊片または粉末、青酸臭", name: "シアン化カリウム" },
+            { description: "灰色金属光沢のペレットまたは黒色粉末", name: "セレン" },
+            { description: "重い白色粉末、辛味と酢酸臭", name: "モノフルオール酢酸ナトリウム" },
+            { description: "油状液体、空気で赤褐色呈色", name: "アニリン" },
+            { description: "無色刺激臭の気体、湿った空気で発煙", name: "塩化水素" },
+            { description: "刺激臭液体、水と激反応、硫酸と塩酸生成", name: "クロルスルホン酸" },
+            { description: "強い果実様香気", name: "酢酸エチル" },
+            { description: "揮発性・麻酔性の無色重液体", name: "四塩化炭素" },
+            { description: "空気中で赤変、特異臭と灼け味", name: "フェノール" },
+            { description: "気体、冷却圧縮で液化、クロロホルム臭", name: "ブロムメチル" },
+            { description: "無色油状液体、強還元剤", name: "ヒドラジン" },
+            { description: "腐ったキャベツ臭ガス", name: "メチルメルカプタン" },
+            { description: "腐った魚臭の気体", name: "燐化水素" },
+            { description: "窒息性悪臭の黄緑色気体", name: "塩素" },
+            { description: "無色透明結晶、光で黒変", name: "硝酸銀" },
+            { description: "油状液体、催涙性、強粘膜刺激臭", name: "クロルピクリン" },
+            { description: "橙赤色柱状結晶、強酸化剤", name: "重クロム酸カリウム" },
+            { description: "液体、強苦扁桃香と甘味", name: "ニトロベンゼン" },
+            { description: "黒灰色金属光沢、加熱で紫菫色蒸気", name: "沃素" },
+            { description: "暗赤色光沢粉末、希酸でホスフィン発生", name: "燐化亜鉛" },
+            { description: "無色ビタミン臭の気体", name: "ジボラン" },
+            { description: "無色窒息性ガス、青草臭", name: "ホスゲン" },
+            { description: "無色〜帯黄褐色液体、刺激臭、引火性", name: "アクロレイン" },
+            { description: "刺激臭ある無色気体、圧縮で常温液化", name: "アンモニア" },
+            { description: "エーテル臭、可燃性ガス、反応性大", name: "エチレンオキシド" },
+            { description: "白色結晶、空気中で吸湿し潮解", name: "塩素酸ナトリウム" },
+            { description: "揮発性液体、特異香と甘味", name: "クロロホルム" },
+            { description: "濃藍色結晶、風解性", name: "硫酸第二銅" },
+            { description: "銀白光輝金属、空気中で酸化されやすい", name: "ナトリウム" },
+            { description: "無色液体、アセトン様芳香", name: "メチルエチルケトン" },
+            { description: "無色液体、昇華・ハロゲン反応性大", name: "ニッケルカルボニル" },
+            { description: "透明液体、特有刺激臭、ガラス腐食", name: "弗化水素酸" },
+            { description: "無色気体、エーテル様臭、甘味", name: "クロルメチル" },
+            { description: "2モル結晶水を有する無色稜柱状結晶", name: "榴酸" },
+            { description: "刺激臭、赤褐色重液体、強腐食性", name: "臭素" },
+            { description: "重い粉末、黄色〜赤色の種々", name: "一酸化鉛" },
+            { description: "無色透明麻酔芳香液体、市販品は不快臭", name: "二硫化炭素" },
+            { description: "揮発性液体、光線強屈折、エーテル様香", name: "ブロムエチル" },
+            { description: "無色透明甘味芳香、引火性油状、金属腐食", name: "四アルキル鉛" },
+            { description: "黒色粒状固体、アルカロイド", name: "クラーレ" },
+            { description: "刺激性エーテル臭、無色油状液体、有機リン剤", name: "DDVP" },
+            { description: "無臭〜弱刺激臭の無色透明液体、引火性", name: "アクリルニトリル" },
+            { description: "潮解性白〜微黄結晶粉末、水溶液強アルカリ性", name: "亜硝酸ナトリウム" },
+            { description: "白色粉末、唯一王水に可溶", name: "塩化第一水銀" },
+            { description: "重質無色透明液体、特有芳香、3異性体", name: "キシレン" },
+            { description: "黄〜淡黄結晶or粉末、発火しやすい", name: "三硫化燐" },
+            { description: "白色粉末 or 粒状 or タブレット、水溶液強アルカリ", name: "シアン化ナトリウム" },
+            { description: "無色稜柱状結晶、無臭無味、酸・アルカリ安定", name: "スルホナール" },
+            { description: "催涙性刺激臭の無色気体、最簡単アルデヒド", name: "ホルムアルデヒド" },
+            { description: "水溶性無色透明液体、光で部分分解し褐色", name: "沃化メチル" },
+            { description: "無色無臭結晶、酸でアジ化水素発生", name: "アジ化ナトリウム" },
+            { description: "淡黄色粒状、水溶液強アルカリ性・酸化力大", name: "過酸化ナトリウム" },
+            { description: "昇華性無色無臭固体、水溶液弱酸性、還元剤でヒ素化合物生成", name: "三酸化二砒素" },
+            { description: "白色固体、水溶液強アルカリ性、腐食性大", name: "水酸化カリウム" },
+            { description: "黄淡褐色特異臭、透明液体、有機燐化合物", name: "ダイアジノン" },
+            { description: "白色〜無色吸湿性結晶、中性、酸性で安定・アルカリ不安定", name: "パラコート" },
+            { description: "無色透明催涙性液体、刺激臭、寒冷で混濁", name: "ホルマリン" },
+            { description: "暗赤色針状結晶、潮解、水溶、強酸化剤", name: "無水クロム酸" },
+            { description: "白色結晶、無味無臭、冷水難溶、有機フッ素化合物", name: "モノフルオール酢酸アミド" },
+            { description: "黄橙色粉末、水に難溶、熱硝酸・熱濃硫酸に可溶", name: "硫化カドミウム" }
+        ];
+
+        let cards = [...data];
+        let currentIndex = 0;
+        let direction = 'desc-to-name';
+        let state = 0; // 0: 説明のみ, 1: 回答も表示
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function updateCard() {
+            const card = cards[currentIndex];
+            const descContent = document.getElementById('desc-content');
+            const answerContent = document.getElementById('answer-content');
+            const descLabel = document.getElementById('desc-label');
+            const answerLabel = document.getElementById('answer-label');
+
+            if (direction === 'desc-to-name') {
+                descContent.textContent = card.description;
+                answerContent.textContent = card.name;
+                descLabel.textContent = '説明';
+                answerLabel.textContent = '物質名';
+            } else {
+                descContent.textContent = card.name;
+                answerContent.textContent = card.description;
+                descLabel.textContent = '物質名';
+                answerLabel.textContent = '説明';
+            }
+
+            document.getElementById('current').textContent = currentIndex + 1;
+            document.getElementById('total').textContent = cards.length;
+            document.getElementById('progress').style.width = 
+                ((currentIndex + 1) / cards.length * 100) + '%';
+        }
+
+        function updateState() {
+            const answerSection = document.getElementById('answer-section');
+            const dotDesc = document.getElementById('dot-desc');
+            const dotAnswer = document.getElementById('dot-answer');
+
+            dotDesc.className = 'state-dot';
+            dotAnswer.className = 'state-dot';
+
+            if (state === 0) {
+                answerSection.classList.remove('visible');
+                dotDesc.classList.add('active');
+            } else {
+                answerSection.classList.add('visible');
+                dotDesc.classList.add('done');
+                dotAnswer.classList.add('active');
+            }
+        }
+
+        function advance() {
+            if (state === 0) {
+                // 回答を表示
+                state = 1;
+                updateState();
+            } else {
+                // 次のカードへ
+                nextCard();
+            }
+        }
+
+        function nextCard() {
+            if (currentIndex < cards.length - 1) {
+                currentIndex++;
+                state = 0;
+                updateCard();
+                updateState();
+            } else {
+                showComplete();
+            }
+        }
+
+        function showComplete() {
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('complete-screen').style.display = 'block';
+            document.getElementById('final-total').textContent = cards.length;
+        }
+
+        function shuffleCards() {
+            shuffle(cards);
+            currentIndex = 0;
+            state = 0;
+            updateCard();
+            updateState();
+        }
+
+        function resetGame() {
+            cards = [...data];
+            shuffle(cards);
+            currentIndex = 0;
+            state = 0;
+            document.getElementById('main-content').style.display = 'block';
+            document.getElementById('complete-screen').style.display = 'none';
+            updateCard();
+            updateState();
+        }
+
+        function toggleDirection() {
+            direction = direction === 'desc-to-name' ? 'name-to-desc' : 'desc-to-name';
+            document.getElementById('direction-text').textContent = 
+                direction === 'desc-to-name' ? '説明→物質名' : '物質名→説明';
+            updateCard();
+        }
+
+        // キーボードイベント
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                advance();
+            }
+        });
+
+        // 初期化
+        shuffle(cards);
+        updateCard();
+        updateState();
+    </script>
+</body>
+</html>

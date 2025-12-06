@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>毒物劇物 30物質 5択・3正解テスト（答え表示付き）</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    margin: 20px;
+    line-height: 1.7;
+    background: #f5f5f5;
+  }
+  h1 {
+    color: #2c3e50;
+  }
+  .info {
+    background: #ffffff;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+  }
+  .question {
+    background: #ffffff;
+    margin-bottom: 14px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+  }
+  .q-title {
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+  .choices {
+    margin-top: 4px;
+  }
+  .choices label {
+    display: block;
+    cursor: pointer;
+  }
+  button {
+    padding: 10px 18px;
+    font-size: 15px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    margin-right: 8px;
+    margin-top: 4px;
+  }
+  #checkBtn {
+    background: #27ae60;
+    color: #fff;
+  }
+  #resetBtn {
+    background: #3498db;
+    color: #fff;
+  }
+  #showAnsBtn {
+    background: #e67e22;
+    color: #fff;
+  }
+  #sheetBtn {
+    background: #8e44ad;
+    color: #fff;
+  }
+  #result {
+    margin-top: 16px;
+    font-size: 18px;
+    font-weight: bold;
+  }
+  .correct {
+    color: #27ae60;
+    font-weight: bold;
+    margin-top: 4px;
+  }
+  .wrong {
+    color: #e74c3c;
+    font-weight: bold;
+    margin-top: 4px;
+  }
+  .explanation {
+    font-size: 13px;
+    margin-top: 4px;
+    color: #555;
+  }
+  .footer {
+    margin-top: 24px;
+    font-size: 12px;
+    color: #777;
+  }
+  .correct-choice {
+    background: #d5f5e3;
+    border-radius: 4px;
+    padding-left: 4px;
+  }
+  .answer-sheet {
+    margin-top: 24px;
+    background: #ffffff;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+  .answer-sheet h2 {
+    margin-top: 0;
+    font-size: 16px;
+    color: #2c3e50;
+  }
+  .answer-item {
+    margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+
+<h1>毒物劇物取扱者試験 30物質 5択テスト</h1>
+
+<div class="info">
+  ・各設問は「1つの物質」についての<strong>5択・複数選択</strong>です。<br>
+  ・各問題には<strong>正しい特徴が3つ</strong>含まれています（残り2つは誤り）。<br>
+  ・その3つをすべて選んだときのみ「正解」となります。<br>
+  ・問題順は毎回ランダムです。<br>
+  ・「採点する」「答えを表示」「答え一覧だけ表示」を使って復習してください。
+</div>
+
+<div id="quiz"></div>
+
+<button id="checkBtn">採点する</button>
+<button id="resetBtn">もう一度（問題をシャッフル）</button>
+<button id="showAnsBtn">答えを表示（画面上の選択肢にマーク）</button>
+<button id="sheetBtn">答え一覧だけ表示</button>
+
+<div id="result"></div>
+
+<div id="answerSheet" class="answer-sheet" style="display:none;"></div>
+
+<div class="footer">
+  ※本テストは「主要30物質の特徴暗記用」です。実際の試験では法令・計算問題なども出題されます。
+</div>
+
+<script>
+// ========================
+// 30物質データ（各問：5択・3正解）
+// ========================
+const questionsData = [
+  // 1 シアン化ナトリウム
+  {
+    name: "シアン化ナトリウム",
+    question: "シアン化ナトリウムの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "酸と反応して青酸ガスを発生する", correct: true },
+      { text: "細胞呼吸を阻害して高い急性毒性を示す", correct: true },
+      { text: "無機シアン化物である", correct: true },
+      { text: "ガラス（SiO₂）を侵す性質が強い", correct: false },
+      { text: "乾燥状態で容易に爆発する", correct: false }
+    ],
+    explanation: "シアン化ナトリウムは無機シアン化物で、酸と反応してHCNを発生し、細胞呼吸阻害により強い急性毒性を示す代表的毒物です。"
+  },
+  // 2 シアン化カリウム
+  {
+    name: "シアン化カリウム",
+    question: "シアン化カリウムの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "酸と反応して青酸ガスを発生する", correct: true },
+      { text: "細胞呼吸阻害作用を持つ", correct: true },
+      { text: "無機シアン化物である", correct: true },
+      { text: "主な用途は防腐剤として用いられる", correct: false },
+      { text: "低毒性で劇物に分類される", correct: false }
+    ],
+    explanation: "シアン化カリウムも無機シアン化物で、酸と反応してHCNを発生し、細胞呼吸阻害により強毒性を示す毒物です。"
+  },
+  // 3 シアン化水素
+  {
+    name: "シアン化水素",
+    question: "シアン化水素の特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "揮発性の高い液体または気体として存在する", correct: true },
+      { text: "細胞呼吸を阻害し、急速に致死に至る", correct: true },
+      { text: "苦杏仁様のにおいがあるとされる", correct: true },
+      { text: "強い塩基性を示し金属を溶かす", correct: false },
+      { text: "ガラスを侵すことで知られている", correct: false }
+    ],
+    explanation: "シアン化水素(HCN)は揮発性が高く、苦杏仁様のにおいがあるとされ、細胞呼吸阻害で急速に致死に至る非常に危険な毒物です。"
+  },
+  // 4 フッ酸
+  {
+    name: "フッ酸",
+    question: "フッ酸(HF)の特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "ガラス(二酸化ケイ素)を侵す", correct: true },
+      { text: "皮膚から吸収され、低カルシウム血症を起こす", correct: true },
+      { text: "希薄溶液でも皮膚深部まで侵入しやすい", correct: true },
+      { text: "乾燥すると爆発性を示す", correct: false },
+      { text: "主な用途は非腐食性溶剤として使われる", correct: false }
+    ],
+    explanation: "フッ酸はガラスを侵し、希薄溶液でも皮膚深部まで浸透して低カルシウム血症を起こす強い腐食性・毒性を持つ劇物です。"
+  },
+  // 5 フッ化ナトリウム
+  {
+    name: "フッ化ナトリウム",
+    question: "フッ化ナトリウムの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "酸と反応してフッ酸を生じることがある", correct: true },
+      { text: "皮膚・粘膜に刺激性がある", correct: true },
+      { text: "殺虫剤などに用いられることがある", correct: true },
+      { text: "乾燥で高い爆発性を示す", correct: false },
+      { text: "非常に揮発性が高い気体である", correct: false }
+    ],
+    explanation: "フッ化ナトリウムは無機フッ素化合物で、酸と反応してフッ酸を生じうるほか、刺激性と毒性を持ち、殺虫用途などにも用いられます。"
+  },
+  // 6 重クロム酸カリウム
+  {
+    name: "重クロム酸カリウム",
+    question: "重クロム酸カリウム(K₂Cr₂O₇)の特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "強い酸化作用を示す", correct: true },
+      { text: "六価クロムとして発がん性が指摘される", correct: true },
+      { text: "皮膚に触れると潰瘍を生じることがある", correct: true },
+      { text: "還元剤として利用されることが多い", correct: false },
+      { text: "可燃物と混合しても特に危険性はない", correct: false }
+    ],
+    explanation: "重クロム酸カリウムは強酸化剤で六価クロムとして発がん性があり、皮膚潰瘍などの障害も起こす毒物です。"
+  },
+  // 7 クロム酸カリウム
+  {
+    name: "クロム酸カリウム",
+    question: "クロム酸カリウム(K₂CrO₄)の特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "六価クロムを含み発がん性がある", correct: true },
+      { text: "酸性条件で強い酸化作用を示す", correct: true },
+      { text: "黄色の結晶として知られる", correct: true },
+      { text: "主に中枢神経抑制作用を持つ溶剤である", correct: false },
+      { text: "毒性は低いため普通物に分類される", correct: false }
+    ],
+    explanation: "クロム酸カリウムは黄色結晶の六価クロム化合物で、酸性で強酸化剤として働き、発がん性を持つ毒物です。"
+  },
+  // 8 亜ヒ酸
+  {
+    name: "亜ヒ酸（三酸化二ヒ素）",
+    question: "亜ヒ酸の特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "胃腸障害を起こしショックに至ることがある", correct: true },
+      { text: "慢性暴露で皮膚障害などを起こす", correct: true },
+      { text: "無機ヒ素化合物である", correct: true },
+      { text: "主な用途は無毒性の食品添加物である", correct: false },
+      { text: "爆発性が主な危険性である", correct: false }
+    ],
+    explanation: "亜ヒ酸は無機ヒ素化合物で、急性では胃腸障害・ショック、慢性では皮膚障害などを起こす古典的な強毒物です。"
+  },
+  // 9 塩化第二水銀
+  {
+    name: "塩化第二水銀",
+    question: "塩化第二水銀の特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "たんぱく質凝固作用を持つ", correct: true },
+      { text: "腎臓への障害を起こす", correct: true },
+      { text: "かつて消毒剤として利用されたことがある", correct: true },
+      { text: "酸と反応して青酸ガスを発生する", correct: false },
+      { text: "毒性は弱く、主に食品添加物として利用される", correct: false }
+    ],
+    explanation: "塩化第二水銀はたんぱく質凝固作用と腎毒性を持ち、かつては消毒剤として用いられたが、高毒性のため現在は厳しく制限されています。"
+  },
+  // 10 硫酸
+  {
+    name: "硫酸",
+    question: "濃硫酸の特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "強い脱水作用を持ち、皮膚・有機物を炭化させる", correct: true },
+      { text: "希釈するときは『酸を水へ』入れるのが原則である", correct: true },
+      { text: "強い腐食性をもつ強酸である", correct: true },
+      { text: "可燃性液体であり、火気厳禁である", correct: false },
+      { text: "毒性が低く、劇物指定はない", correct: false }
+    ],
+    explanation: "濃硫酸は強酸かつ強い脱水・腐食作用を持ち、希釈時の『酸を水へ』は試験頻出の安全取扱ポイントです。"
+  },
+  // 11 水酸化ナトリウム
+  {
+    name: "水酸化ナトリウム",
+    question: "水酸化ナトリウムの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "強アルカリ性で皮膚・粘膜を腐食する", correct: true },
+      { text: "水に溶解すると発熱する", correct: true },
+      { text: "固体は吸湿性・潮解性が高い", correct: true },
+      { text: "酸化剤として爆発性を示す", correct: false },
+      { text: "毒性が低いため、普通物指定である", correct: false }
+    ],
+    explanation: "水酸化ナトリウムは吸湿性の強い固体で、強アルカリ性により皮膚を腐食し、水に溶かすと大きく発熱するため注意が必要です。"
+  },
+  // 12 硝酸
+  {
+    name: "硝酸",
+    question: "硝酸の特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "強酸性と強酸化性を併せ持つ", correct: true },
+      { text: "金属と反応し二酸化窒素などの有毒ガスを発生する", correct: true },
+      { text: "光や熱によって分解しやすい酸である", correct: true },
+      { text: "還元剤として利用されることが多い", correct: false },
+      { text: "毒性はほとんどなく、劇物指定はされていない", correct: false }
+    ],
+    explanation: "硝酸は光・熱で分解しやすく、強酸性・強酸化性を持ち、金属との反応でNO₂などの有毒ガスを生じます。"
+  },
+  // 13 ニトロベンゼン
+  {
+    name: "ニトロベンゼン",
+    question: "ニトロベンゼンの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "メトヘモグロビン血症を起こす", correct: true },
+      { text: "チアノーゼなどの症状が見られる", correct: true },
+      { text: "芳香族ニトロ化合物である", correct: true },
+      { text: "ガラスを侵す作用が強い", correct: false },
+      { text: "主な用途は酸化剤として使われる", correct: false }
+    ],
+    explanation: "ニトロベンゼンは芳香族ニトロ化合物で、メトヘモグロビン血症とチアノーゼを起こす代表的な有機毒物です。"
+  },
+  // 14 ニトログリコール
+  {
+    name: "ニトログリコール",
+    question: "ニトログリコールの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "血管拡張作用がある", correct: true },
+      { text: "爆発性物質として扱われる", correct: true },
+      { text: "ニトログリセリン同様に爆薬成分となりうる", correct: true },
+      { text: "主な急性毒性は肺線維化である", correct: false },
+      { text: "揮発性の高い無機酸である", correct: false }
+    ],
+    explanation: "ニトログリコールはニトログリセリン類似の爆発性・血管拡張作用を持ち、爆薬成分として扱われるため取扱いに注意が必要です。"
+  },
+  // 15 アニリン
+  {
+    name: "アニリン",
+    question: "アニリンの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "メトヘモグロビン血症を起こす", correct: true },
+      { text: "油状液体で皮膚から吸収される", correct: true },
+      { text: "芳香族アミンで染料原料となる", correct: true },
+      { text: "強酸化剤として利用される", correct: false },
+      { text: "ガラスを侵すほどの腐食性を持つ", correct: false }
+    ],
+    explanation: "アニリンは芳香族アミンで、油状液体として皮膚から吸収され、メトヘモグロビン血症を起こす毒物であり、染料原料としても重要です。"
+  },
+  // 16 ニトロアニリン
+  {
+    name: "ニトロアニリン",
+    question: "ニトロアニリンの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "アニリン誘導体としてメトヘモグロビン血症を起こす", correct: true },
+      { text: "芳香族ニトロ化合物として毒性が強い", correct: true },
+      { text: "染料・顔料の原料として用いられる", correct: true },
+      { text: "主に酸化剤として利用される", correct: false },
+      { text: "水に極めてよく溶け、無毒である", correct: false }
+    ],
+    explanation: "ニトロアニリンはアニリンとニトロベンゼンの性質を併せ持つ芳香族ニトロアミンで、メトヘモグロビン血症と高い毒性を示します。"
+  },
+  // 17 クロロホルム
+  {
+    name: "クロロホルム",
+    question: "クロロホルムの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "揮発性が高く、中枢神経抑制作用を持つ", correct: true },
+      { text: "光により分解してホスゲンを生じることがある", correct: true },
+      { text: "かつて麻酔薬として用いられたことがある", correct: true },
+      { text: "強アルカリとして皮膚を溶かす", correct: false },
+      { text: "青酸ガスを発生するため酸との混合が危険", correct: false }
+    ],
+    explanation: "クロロホルムは揮発性のハロゲン化炭化水素で中枢抑制作用があり、かつて麻酔薬として使われ、光分解でホスゲンを生じることがあります。"
+  },
+  // 18 ジクロロメタン
+  {
+    name: "ジクロロメタン",
+    question: "ジクロロメタンの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "揮発性の高い有機溶剤である", correct: true },
+      { text: "代謝の過程で一酸化炭素を生じうる", correct: true },
+      { text: "塗料はがしや洗浄剤として用いられる", correct: true },
+      { text: "強い酸化剤として爆発性を示す", correct: false },
+      { text: "水酸化物として強アルカリ性を示す", correct: false }
+    ],
+    explanation: "ジクロロメタンは揮発性のハロゲン化炭化水素で、塗料はがし・洗浄剤などに用いられ、代謝でCOを生じうるため注意が必要です。"
+  },
+  // 19 ベンゼン
+  {
+    name: "ベンゼン",
+    question: "ベンゼンの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "造血器障害（白血病リスク）を引き起こす", correct: true },
+      { text: "脂溶性が高く中枢神経抑制作用を持つ", correct: true },
+      { text: "芳香族炭化水素の基本骨格である", correct: true },
+      { text: "ガラスを侵す腐食性が主な危険である", correct: false },
+      { text: "強アルカリ性の水溶液をつくる", correct: false }
+    ],
+    explanation: "ベンゼンは芳香族炭化水素の代表で、中枢抑制とともに造血器障害を起こすことが最も重要な毒性です。"
+  },
+  // 20 アセトニトリル
+  {
+    name: "アセトニトリル",
+    question: "アセトニトリルの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "体内で分解されてシアン化物を生じうる", correct: true },
+      { text: "中枢神経抑制作用を示す", correct: true },
+      { text: "水や有機溶媒とよく混ざる極性溶媒である", correct: true },
+      { text: "強酸として金属を激しく溶かす", correct: false },
+      { text: "強アルカリ性で皮膚を強く腐食する", correct: false }
+    ],
+    explanation: "アセトニトリルは極性溶媒として用いられ、体内でシアン化物に変化しうるためシアン中毒様症状と中枢抑制に注意が必要です。"
+  },
+  // 21 フェノール
+  {
+    name: "フェノール",
+    question: "フェノールの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "皮膚から吸収され全身毒性を示す", correct: true },
+      { text: "たんぱく質凝固作用があり腐食性を示す", correct: true },
+      { text: "特有の臭気があり石炭酸と呼ばれる", correct: true },
+      { text: "ガラスを侵すことが主な危険性である", correct: false },
+      { text: "極めて爆発性が高く、乾燥を避ける必要がある", correct: false }
+    ],
+    explanation: "フェノール（石炭酸）は特有の臭気を持ち、皮膚吸収毒かつたんぱく凝固作用による腐食性があり、消毒剤としても使われます。"
+  },
+  // 22 ピクリン酸
+  {
+    name: "ピクリン酸",
+    question: "ピクリン酸の特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "乾燥状態では爆発性を示す", correct: true },
+      { text: "水で湿らせた状態で保管する必要がある", correct: true },
+      { text: "黄色の結晶で染料原料にもなる", correct: true },
+      { text: "ガラスを侵食する酸として知られる", correct: false },
+      { text: "毒性はほとんどなく、食品添加物に使われる", correct: false }
+    ],
+    explanation: "ピクリン酸は黄色結晶のニトロ化合物で、乾燥すると爆発性が増すため水で湿らせて保管し、染料などに用いられます。"
+  },
+  // 23 パラコート
+  {
+    name: "パラコート",
+    question: "パラコートの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "肺障害・肺線維化を起こしやすく致死率が高い", correct: true },
+      { text: "除草剤として利用される", correct: true },
+      { text: "ジピリジリウム系の除草剤である", correct: true },
+      { text: "主な急性毒性はメトヘモグロビン血症である", correct: false },
+      { text: "毒性が弱く、劇物に分類される", correct: false }
+    ],
+    explanation: "パラコートはジピリジリウム系除草剤で、肺障害・肺線維化により致死率の非常に高い毒物として知られています。"
+  },
+  // 24 ジクロルボス（DDVP）
+  {
+    name: "ジクロルボス（DDVP）",
+    question: "ジクロルボス（DDVP）の特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "有機リン系農薬である", correct: true },
+      { text: "コリンエステラーゼを阻害する", correct: true },
+      { text: "揮発性があり燻蒸剤としても用いられる", correct: true },
+      { text: "主に造血障害（白血病）を引き起こす", correct: false },
+      { text: "ガラスを侵して溶解させる", correct: false }
+    ],
+    explanation: "DDVPは揮発性の有機リン系農薬で、コリンエステラーゼ阻害により中毒を起こし、燻蒸処理にも用いられます。"
+  },
+  // 25 マラチオン
+  {
+    name: "マラチオン",
+    question: "マラチオンの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "有機リン系農薬である", correct: true },
+      { text: "代謝されると毒性が高まることがある", correct: true },
+      { text: "リン酸エステル構造を持つ", correct: true },
+      { text: "主毒性は肺線維化である", correct: false },
+      { text: "強アルカリ性で金属を溶かす", correct: false }
+    ],
+    explanation: "マラチオンはリン酸エステル型の有機リン農薬で、体内で代謝されてより毒性の強い形になることがあり、コリンエステラーゼ阻害が問題です。"
+  },
+  // 26 トリクロルホン
+  {
+    name: "トリクロルホン",
+    question: "トリクロルホンの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "有機リン系農薬である", correct: true },
+      { text: "加熱によりDDVPを生じうる", correct: true },
+      { text: "水中やアルカリで分解しやすい", correct: true },
+      { text: "主毒性はメトヘモグロビン血症である", correct: false },
+      { text: "強い酸化剤として爆発性を示す", correct: false }
+    ],
+    explanation: "トリクロルホンは有機リン系農薬で、分解してDDVPを生じることがあり、水やアルカリで分解しやすい性質があります。"
+  },
+  // 27 ホルマリン
+  {
+    name: "ホルマリン",
+    question: "ホルマリン（ホルムアルデヒド水溶液）の特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "強い刺激臭があり粘膜を刺激する", correct: true },
+      { text: "防腐・消毒用途に使われる", correct: true },
+      { text: "ホルムアルデヒド約37%の水溶液である", correct: true },
+      { text: "フッ化物としてガラスを侵す", correct: false },
+      { text: "極めて爆発性が高く、乾燥すると爆発する", correct: false }
+    ],
+    explanation: "ホルマリンはホルムアルデヒド約37%の水溶液で、防腐・消毒に用いられるが、刺激性・発がん性のため取扱い注意です。"
+  },
+  // 28 過酸化水素
+  {
+    name: "過酸化水素",
+    question: "過酸化水素の特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "強い酸化作用を持つ", correct: true },
+      { text: "金属などを触媒として分解しやすい", correct: true },
+      { text: "漂白や殺菌に利用される", correct: true },
+      { text: "主に肺線維化を起こす除草剤である", correct: false },
+      { text: "青酸ガスを放出するため酸との併用が危険", correct: false }
+    ],
+    explanation: "高濃度の過酸化水素は強酸化剤で、金属などを触媒として分解しやすく、漂白・殺菌用途に広く使われます。"
+  },
+  // 29 次亜塩素酸ナトリウム
+  {
+    name: "次亜塩素酸ナトリウム",
+    question: "次亜塩素酸ナトリウムの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "酸と混合すると塩素ガスを発生する", correct: true },
+      { text: "漂白・殺菌用途に用いられる", correct: true },
+      { text: "家庭用漂白剤やカビ取り剤に使われる", correct: true },
+      { text: "ニトロ化合物としてメトヘモグロビン血症を起こす", correct: false },
+      { text: "フッ化物としてガラスを侵す", correct: false }
+    ],
+    explanation: "次亜塩素酸ナトリウムは家庭用漂白剤・カビ取り剤として使われ、酸と混ぜると塩素ガスを発生するため『混ぜるな危険』で有名です。"
+  },
+  // 30 過マンガン酸カリウム
+  {
+    name: "過マンガン酸カリウム",
+    question: "過マンガン酸カリウムの特徴として正しいものを3つ選びなさい。",
+    choices: [
+      { text: "強い酸化作用を持つ", correct: true },
+      { text: "可燃物と混合すると発火・爆発の危険がある", correct: true },
+      { text: "水溶液は赤紫色を示す", correct: true },
+      { text: "主な毒性は肺線維化である", correct: false },
+      { text: "ニトロ化合物としてメトヘモグロビン血症を起こす", correct: false }
+    ],
+    explanation: "過マンガン酸カリウムは赤紫色の強酸化剤で、可燃物との混合は発火・爆発の危険があります。"
+  }
+];
+
+// ========================
+// ユーティリティ
+// ========================
+function shuffle(array) {
+  const arr = array.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ========================
+// クイズ描画
+// ========================
+let currentQuestions = [];
+
+function renderQuiz() {
+  const quizDiv = document.getElementById("quiz");
+  quizDiv.innerHTML = "";
+  currentQuestions = shuffle(questionsData); // 毎回ランダム
+
+  currentQuestions.forEach((q, idx) => {
+    const qDiv = document.createElement("div");
+    qDiv.className = "question";
+    qDiv.dataset.index = idx;
+
+    const title = document.createElement("div");
+    title.className = "q-title";
+    title.textContent = `【問${idx + 1}】${q.name}`;
+    qDiv.appendChild(title);
+
+    const text = document.createElement("div");
+    text.textContent = q.question;
+    qDiv.appendChild(text);
+
+    const choicesDiv = document.createElement("div");
+    choicesDiv.className = "choices";
+
+    q.choices.forEach((choice, cIdx) => {
+      const label = document.createElement("label");
+      label.dataset.correct = choice.correct ? "1" : "0"; // 正解マーク用
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.name = `q${idx}`;
+      input.value = cIdx;
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(" " + choice.text));
+      choicesDiv.appendChild(label);
+    });
+
+    qDiv.appendChild(choicesDiv);
+
+    const feedback = document.createElement("div");
+    feedback.className = "feedback";
+    qDiv.appendChild(feedback);
+
+    quizDiv.appendChild(qDiv);
+  });
+
+  document.getElementById("result").textContent = "";
+  const sheet = document.getElementById("answerSheet");
+  sheet.style.display = "none";
+  sheet.innerHTML = "";
+}
+
+// ========================
+// 採点処理（3つの正解を完全一致）
+// ========================
+function checkAnswers() {
+  const questionDivs = document.getElementsByClassName("question");
+  let score = 0;
+
+  // 既存フィードバック削除
+  Array.from(questionDivs).forEach(div => {
+    const fb = div.querySelector(".feedback");
+    if (fb) fb.innerHTML = "";
+  });
+
+  currentQuestions.forEach((q, idx) => {
+    const div = questionDivs[idx];
+    const feedback = div.querySelector(".feedback");
+    const checkboxes = div.querySelectorAll(`input[name="q${idx}"]`);
+
+    let allMatch = true;
+    let answered = false;
+
+    checkboxes.forEach((cb, cIdx) => {
+      const isChecked = cb.checked;
+      const shouldBe = q.choices[cIdx].correct;
+      if (isChecked) answered = true;
+      if (isChecked !== shouldBe) {
+        allMatch = false;
+      }
+    });
+
+    if (!answered) {
+      const p = document.createElement("p");
+      p.className = "wrong";
+      p.textContent = "→ 未回答です。";
+      feedback.appendChild(p);
+      const exp = document.createElement("div");
+      exp.className = "explanation";
+      exp.textContent = "正解は3つあります。最低1つは選択して特徴ごとの正誤を確認しましょう。";
+      feedback.appendChild(exp);
+      return;
+    }
+
+    if (allMatch) {
+      score++;
+      const p = document.createElement("p");
+      p.className = "correct";
+      p.textContent = "✔ 正解！（3つすべて選択できています）";
+      feedback.appendChild(p);
+    } else {
+      const p = document.createElement("p");
+      p.className = "wrong";
+      p.textContent = "✘ 不正解（3つの正解と完全一致していません）";
+      feedback.appendChild(p);
+    }
+
+    const exp = document.createElement("div");
+    exp.className = "explanation";
+    exp.textContent = "【解説】" + q.explanation;
+    feedback.appendChild(exp);
+  });
+
+  const resultDiv = document.getElementById("result");
+  resultDiv.textContent = `結果：${score} / ${currentQuestions.length} 問 正解（3つすべて完全一致）`;
+}
+
+// ========================
+// 答えを画面上に表示（選択肢にマーク）
+// ========================
+function showAnswersOnQuiz() {
+  const questionDivs = document.getElementsByClassName("question");
+  Array.from(questionDivs).forEach((div) => {
+    const labels = div.querySelectorAll(".choices label");
+    labels.forEach(label => {
+      label.classList.remove("correct-choice");
+      if (label.dataset.correct === "1") {
+        label.classList.add("correct-choice");
+      }
+    });
+  });
+}
+
+// ========================
+// 答え一覧だけ表示
+// ========================
+function showAnswerSheet() {
+  const sheet = document.getElementById("answerSheet");
+  sheet.style.display = "block";
+  sheet.innerHTML = "";
+
+  const title = document.createElement("h2");
+  title.textContent = "答え一覧（各問：正しい特徴3つ）";
+  sheet.appendChild(title);
+
+  currentQuestions.forEach((q, idx) => {
+    const div = document.createElement("div");
+    div.className = "answer-item";
+    const correctTexts = q.choices
+      .filter(c => c.correct)
+      .map(c => c.text);
+    div.textContent = `問${idx + 1}：${q.name} → 【正しい特徴】${correctTexts.join(" ／ ")}`;
+    sheet.appendChild(div);
+  });
+}
+
+// ========================
+// ボタンイベント
+// ========================
+document.getElementById("checkBtn").addEventListener("click", checkAnswers);
+document.getElementById("resetBtn").addEventListener("click", renderQuiz);
+document.getElementById("showAnsBtn").addEventListener("click", showAnswersOnQuiz);
+document.getElementById("sheetBtn").addEventListener("click", showAnswerSheet);
+
+// 初期描画
+renderQuiz();
+</script>
+
+</body>
+</html>

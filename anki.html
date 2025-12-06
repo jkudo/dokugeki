@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>毒物劇物 30物質 5択・3正解テスト（答え表示付き）</title>
+<title>毒物劇物 30物質 5択・3正解テスト（順番表示対応）</title>
 <style>
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -64,6 +64,14 @@
     background: #8e44ad;
     color: #fff;
   }
+  #randomBtn {
+    background: #16a085;
+    color: #fff;
+  }
+  #orderedBtn {
+    background: #7f8c8d;
+    color: #fff;
+  }
   #result {
     margin-top: 16px;
     font-size: 18px;
@@ -120,14 +128,20 @@
   ・各設問は「1つの物質」についての<strong>5択・複数選択</strong>です。<br>
   ・各問題には<strong>正しい特徴が3つ</strong>含まれています（残り2つは誤り）。<br>
   ・その3つをすべて選んだときのみ「正解」となります。<br>
-  ・問題順は毎回ランダムです。<br>
-  ・「採点する」「答えを表示」「答え一覧だけ表示」を使って復習してください。
+  ・「ランダム表示」… 毎回並び替え／「順番に表示」… 1〜30を固定順で表示。<br>
+  ・「リセット」は、今選んでいる表示モードのまま出題し直します。
 </div>
 
 <div id="quiz"></div>
 
+<!-- 表示モード切替ボタン -->
+<button id="randomBtn">ランダム表示</button>
+<button id="orderedBtn">順番に表示（1〜30）</button>
+<br>
+
+<!-- テスト操作ボタン -->
 <button id="checkBtn">採点する</button>
-<button id="resetBtn">もう一度（問題をシャッフル）</button>
+<button id="resetBtn">リセット（同じモードで出題）</button>
 <button id="showAnsBtn">答えを表示（画面上の選択肢にマーク）</button>
 <button id="sheetBtn">答え一覧だけ表示</button>
 
@@ -552,11 +566,18 @@ function shuffle(array) {
 // クイズ描画
 // ========================
 let currentQuestions = [];
+let displayMode = "random"; // "random" または "ordered"
 
 function renderQuiz() {
   const quizDiv = document.getElementById("quiz");
   quizDiv.innerHTML = "";
-  currentQuestions = shuffle(questionsData); // 毎回ランダム
+
+  if (displayMode === "random") {
+    currentQuestions = shuffle(questionsData);
+  } else {
+    // 順番に表示
+    currentQuestions = questionsData.slice(); // コピー
+  }
 
   currentQuestions.forEach((q, idx) => {
     const qDiv = document.createElement("div");
@@ -714,7 +735,17 @@ document.getElementById("resetBtn").addEventListener("click", renderQuiz);
 document.getElementById("showAnsBtn").addEventListener("click", showAnswersOnQuiz);
 document.getElementById("sheetBtn").addEventListener("click", showAnswerSheet);
 
-// 初期描画
+document.getElementById("randomBtn").addEventListener("click", () => {
+  displayMode = "random";
+  renderQuiz();
+});
+
+document.getElementById("orderedBtn").addEventListener("click", () => {
+  displayMode = "ordered";
+  renderQuiz();
+});
+
+// 初期描画（最初はランダム）
 renderQuiz();
 </script>
 

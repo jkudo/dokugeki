@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>埼玉県 毒物劇物取扱者試験 練習問題</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      padding: 24px;
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    }
+    .container { max-width: 800px; margin: 0 auto; }
+    .mode-select { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 48px); }
+    .mode-card {
+      background: rgba(255,255,255,0.95);
+      border-radius: 24px;
+      padding: 48px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+      text-align: center;
+      max-width: 700px;
+      width: 100%;
+    }
+    .mode-icon { font-size: 64px; margin-bottom: 16px; }
+    .mode-title { font-size: 28px; font-weight: 700; color: #1a1a2e; margin-bottom: 8px; }
+    .mode-subtitle { color: #636e72; font-size: 16px; margin-bottom: 32px; }
+    
+    .category-section { margin-bottom: 32px; }
+    .category-label { font-size: 14px; color: #636e72; margin-bottom: 12px; font-weight: 600; }
+    .category-buttons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .category-btn {
+      padding: 14px 12px;
+      font-size: 15px;
+      font-weight: 600;
+      border: 3px solid #e0e0e0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: white;
+      color: #636e72;
+    }
+    .category-btn.selected {
+      border-color: #667eea;
+      background: linear-gradient(135deg, #667eea15, #764ba215);
+      color: #667eea;
+    }
+    .category-btn:hover { border-color: #667eea; }
+
+    .mode-buttons { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+    .mode-btn {
+      padding: 20px 32px;
+      font-size: 18px;
+      font-weight: 600;
+      color: white;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .mode-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .mode-btn-normal { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); }
+    .mode-btn-random { background: linear-gradient(135deg, #f39c12 0%, #e74c3c 100%); box-shadow: 0 4px 15px rgba(243, 156, 18, 0.4); }
+    .mode-btn:not(:disabled):hover { transform: translateY(-2px); }
+    .mode-hint { margin-top: 24px; color: #b2bec3; font-size: 14px; line-height: 1.6; }
+
+    .header { text-align: center; margin-bottom: 24px; }
+    .header h1 { font-size: 24px; font-weight: 700; color: white; margin-bottom: 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+    .mode-indicator { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .mode-badge { display: inline-block; padding: 6px 16px; border-radius: 20px; color: white; font-size: 13px; font-weight: 600; }
+    .mode-badge-normal { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .mode-badge-random { background: linear-gradient(135deg, #f39c12, #e74c3c); }
+    .mode-badge-category { background: linear-gradient(135deg, #00b894, #00cec9); }
+    .shuffle-btn { padding: 6px 12px; background: rgba(255,255,255,0.2); border: none; border-radius: 20px; color: white; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .shuffle-btn:hover { background: rgba(255,255,255,0.3); }
+
+    .progress { display: flex; gap: 4px; margin-bottom: 24px; justify-content: center; flex-wrap: wrap; }
+    .progress-btn { width: 32px; height: 32px; border-radius: 6px; border: 2px solid transparent; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+    .progress-btn.current { background: linear-gradient(135deg, #667eea, #764ba2); border: 3px solid #ffd700; color: white; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.5); }
+    .progress-btn.answered { background: rgba(255,255,255,0.9); color: #1a1a2e; }
+    .progress-btn.unanswered { background: rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); }
+
+    .question-card { background: rgba(255,255,255,0.95); border-radius: 24px; padding: 32px; box-shadow: 0 25px 50px rgba(0,0,0,0.3); margin-bottom: 24px; }
+    .question-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+    .badge { padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; color: white; }
+    .badge-number { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .badge-title { background: linear-gradient(135deg, #00b894, #00cec9); }
+    .badge-original { background: #f0f0f0; color: #666; font-size: 12px; }
+    .question-text { font-size: 18px; color: #2d3436; line-height: 1.8; margin-bottom: 28px; font-weight: 500; }
+
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option-btn { display: flex; align-items: flex-start; gap: 16px; padding: 16px 20px; background: white; border: 2px solid #e0e0e0; border-radius: 16px; cursor: pointer; transition: all 0.2s ease; text-align: left; font-size: 16px; color: #2d3436; line-height: 1.6; }
+    .option-btn:hover:not(:disabled) { border-color: #667eea; background: linear-gradient(135deg, #667eea10, #764ba210); }
+    .option-btn.selected { border-color: #667eea; background: linear-gradient(135deg, #667eea15, #764ba215); }
+    .option-btn.correct { background: #d4edda; border-color: #28a745; color: #155724; }
+    .option-btn.incorrect { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+    .option-btn.dimmed { opacity: 0.6; }
+    .option-btn:disabled { cursor: default; }
+    .option-number { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #f0f0f0; color: #666; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+    .option-btn.selected .option-number { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+    .option-btn.correct .option-number { background: #28a745; color: white; }
+    .option-btn.incorrect .option-number { background: #dc3545; color: white; }
+    .option-text { padding-top: 4px; }
+
+    .feedback { margin-top: 24px; padding: 20px; border-radius: 16px; border: 2px solid; }
+    .feedback.correct { background: linear-gradient(135deg, #d4edda, #c3e6cb); border-color: #28a745; }
+    .feedback.incorrect { background: linear-gradient(135deg, #f8d7da, #f5c6cb); border-color: #dc3545; }
+    .feedback-title { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 700; }
+    .feedback.correct .feedback-title { color: #155724; }
+    .feedback.incorrect .feedback-title { color: #721c24; }
+    .feedback-icon { font-size: 28px; }
+    .feedback-answer { margin-top: 12px; font-size: 15px; color: #721c24; line-height: 1.6; }
+
+    .navigation { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .nav-btn { padding: 14px 24px; font-size: 16px; font-weight: 600; border: none; border-radius: 12px; cursor: pointer; transition: all 0.2s ease; }
+    .nav-btn-side { background: rgba(255,255,255,0.9); color: #1a1a2e; }
+    .nav-btn-side:disabled { background: rgba(255,255,255,0.3); color: rgba(255,255,255,0.5); cursor: not-allowed; }
+    .nav-btn-check { padding: 14px 32px; background: linear-gradient(135deg, #00b894, #00cec9); color: white; box-shadow: 0 4px 15px rgba(0, 184, 148, 0.4); }
+    .nav-btn-check:disabled { background: rgba(255,255,255,0.3); color: rgba(255,255,255,0.5); box-shadow: none; cursor: not-allowed; }
+    .nav-btn-next { padding: 14px 32px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); }
+    .progress-text { text-align: center; margin-top: 20px; color: rgba(255,255,255,0.6); font-size: 14px; }
+
+    .results-card { background: rgba(255,255,255,0.95); border-radius: 24px; padding: 48px; box-shadow: 0 25px 50px rgba(0,0,0,0.3); text-align: center; }
+    .results-icon { font-size: 64px; margin-bottom: 16px; }
+    .results-title { font-size: 32px; color: #1a1a2e; margin-bottom: 24px; font-weight: 700; }
+    .results-mode { display: inline-block; padding: 8px 20px; border-radius: 20px; color: white; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+    .results-category { display: inline-block; padding: 8px 20px; border-radius: 20px; color: white; font-size: 14px; font-weight: 600; margin-bottom: 24px; background: linear-gradient(135deg, #00b894, #00cec9); }
+    .results-score { font-size: 72px; font-weight: 800; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 8px; }
+    .results-score.high { background: linear-gradient(135deg, #00b894, #00cec9); }
+    .results-score.medium { background: linear-gradient(135deg, #fdcb6e, #f39c12); }
+    .results-score.low { background: linear-gradient(135deg, #e17055, #d63031); }
+    .results-percentage { font-size: 24px; color: #636e72; margin-bottom: 32px; }
+    .results-detail { background: #f8f9fa; border-radius: 16px; padding: 24px; margin-bottom: 32px; text-align: left; }
+    .results-detail h3 { font-size: 18px; color: #1a1a2e; margin-bottom: 16px; font-weight: 600; }
+    .results-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+    .result-item { padding: 10px 6px; border-radius: 10px; text-align: center; border: 2px solid; }
+    .result-item.correct { background: #d4edda; border-color: #28a745; }
+    .result-item.incorrect { background: #f8d7da; border-color: #dc3545; }
+    .result-item.unanswered { background: #e9ecef; border-color: #dee2e6; }
+    .result-item-title { font-size: 10px; color: #6c757d; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .result-item-mark { font-size: 18px; }
+    .result-item.correct .result-item-title { color: #155724; }
+    .result-item.incorrect .result-item-title { color: #721c24; }
+    .results-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .result-btn { padding: 16px 32px; font-size: 18px; font-weight: 600; color: white; border: none; border-radius: 12px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 8px; }
+    .result-btn-shuffle { background: linear-gradient(135deg, #f39c12 0%, #e74c3c 100%); box-shadow: 0 4px 15px rgba(243, 156, 18, 0.4); }
+    .result-btn-reset { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); }
+    .hidden { display: none !important; }
+    @media (max-width: 600px) {
+      .results-grid { grid-template-columns: repeat(5, 1fr); }
+      .navigation { flex-wrap: wrap; }
+      .nav-btn { flex: 1; min-width: 100px; }
+      .question-card { padding: 20px; }
+      .mode-card { padding: 32px 20px; }
+      .category-buttons { grid-template-columns: repeat(2, 1fr); }
+      .category-btn { padding: 12px 8px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="mode-select" class="mode-select">
+      <div class="mode-card">
+        <div class="mode-icon">📚</div>
+        <h1 class="mode-title">毒物劇物取扱者試験</h1>
+        <p class="mode-subtitle">埼玉県 練習問題（全120問）</p>
+        
+        <div class="category-section">
+          <div class="category-label">カテゴリを選択</div>
+          <div class="category-buttons">
+            <button class="category-btn" data-category="seijou" onclick="selectCategory('seijou')">
+              ⚗️ 性状<br><small>30問</small>
+            </button>
+            <button class="category-btn" data-category="houki" onclick="selectCategory('houki')">
+              📜 法規<br><small>30問</small>
+            </button>
+            <button class="category-btn" data-category="chozou" onclick="selectCategory('chozou')">
+              🏠 貯蔵<br><small>30問</small>
+            </button>
+            <button class="category-btn" data-category="kagaku" onclick="selectCategory('kagaku')">
+              🧪 基礎化学<br><small>30問</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="mode-buttons">
+          <button id="start-normal" class="mode-btn mode-btn-normal" onclick="startQuiz('normal')" disabled>
+            <span>📋</span> 順番通りに解く
+          </button>
+          <button id="start-random" class="mode-btn mode-btn-random" onclick="startQuiz('random')" disabled>
+            <span>🎲</span> ランダムで解く
+          </button>
+        </div>
+        <p class="mode-hint">
+          ※選択肢の並び順は毎回ランダムに変わります<br>
+          ※ランダムモードでは問題の出題順もシャッフルされます
+        </p>
+      </div>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="header">
+        <h1 id="quiz-title">📚 練習問題</h1>
+        <div class="mode-indicator">
+          <span id="category-badge" class="mode-badge mode-badge-category"></span>
+          <span id="mode-badge" class="mode-badge"></span>
+          <button id="shuffle-btn" class="shuffle-btn hidden" onclick="reshuffleQuiz()">🔀 シャッフル</button>
+        </div>
+      </div>
+      <div id="progress" class="progress"></div>
+      <div class="question-card">
+        <div class="question-header">
+          <span id="question-number" class="badge badge-number"></span>
+          <span id="question-title" class="badge badge-title"></span>
+          <span id="original-number" class="badge badge-original"></span>
+        </div>
+        <p id="question-text" class="question-text"></p>
+        <div id="options" class="options"></div>
+        <div id="feedback" class="feedback hidden"></div>
+      </div>
+      <div class="navigation">
+        <button id="prev-btn" class="nav-btn nav-btn-side" onclick="prevQuestion()">← 前へ</button>
+        <button id="check-btn" class="nav-btn nav-btn-check" onclick="checkAnswer()">解答を確認</button>
+        <button id="next-btn-center" class="nav-btn nav-btn-next hidden" onclick="nextQuestion()"></button>
+        <button id="next-btn" class="nav-btn nav-btn-side" onclick="nextQuestion()">次へ →</button>
+      </div>
+      <p id="progress-text" class="progress-text"></p>
+    </div>
+
+    <div id="results-screen" class="hidden">
+      <div class="results-card">
+        <div id="results-icon" class="results-icon"></div>
+        <h2 class="results-title">結果発表</h2>
+        <div id="results-category" class="results-category"></div><br>
+        <div id="results-mode" class="results-mode"></div>
+        <div id="results-score" class="results-score"></div>
+        <p id="results-percentage" class="results-percentage"></p>
+        <div class="results-detail">
+          <h3>各問題の結果</h3>
+          <div id="results-grid" class="results-grid"></div>
+        </div>
+        <div class="results-buttons">
+          <button id="reshuffle-btn" class="result-btn result-btn-shuffle hidden" onclick="reshuffleQuiz()">
+            <span>🎲</span> シャッフルして再挑戦
+          </button>
+          <button class="result-btn result-btn-reset" onclick="resetQuiz()">カテゴリ選択に戻る</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 性状問題（難化版30問）
+    const seijouQuestions = [
+      { id: 1, title: "硝酸", question: "次のうち、硝酸の性状として最も適切なものを1つ選びなさい。", options: ["無色の液体・刺激臭と白煙・強酸で金属を溶かす", "無色〜淡黄色の液体・刺激臭と発煙・強い酸化性を示す", "無色透明の粘稠な液体・吸湿性が大きい・水と混合すると発熱する", "白色固体・潮解性がある・水に溶けると強アルカリ性となる"], correctAnswer: "無色〜淡黄色の液体・刺激臭と発煙・強い酸化性を示す" },
+      { id: 2, title: "アクリルニトリル", question: "次のうち、アクリルニトリルの性状として最も適切なものを1つ選びなさい。", options: ["淡黄色のろう状固体・水中に保存する・空気中で自然発火しやすい", "黄緑色の気体・刺激臭がある・水に溶けて漂白作用を示す", "無色の揮発性液体・引火しやすい・空気や光で重合しやすい", "暗紫色の結晶・水溶液が紫色・強い酸化性を示す"], correctAnswer: "無色の揮発性液体・引火しやすい・空気や光で重合しやすい" },
+      { id: 3, title: "酸化エチレン", question: "次のうち、酸化エチレン（エチレンオキシド）の性状として最も適切なものを1つ選びなさい。", options: ["常温で無色の気体・甘い臭いがある・滅菌に用いられる", "無色の気体・腐卵臭がある・空気より重く可燃性がある", "黒紫色の固体・加熱で昇華し紫色蒸気・水に溶けにくい", "無色透明の粘稠な液体・吸湿性が大きい・脱水作用が強い"], correctAnswer: "常温で無色の気体・甘い臭いがある・滅菌に用いられる" },
+      { id: 4, title: "三塩化ホウ素", question: "次のうち、三塩化ホウ素（BCl₃）の性状として最も適切なものを1つ選びなさい。", options: ["淡黄色の液体・塩素臭がある・酸性で塩素ガスを発生しやすい", "白色固体・潮解性がある・水に溶けると強アルカリ性となる", "赤褐色の揮発性液体・刺激臭がある・蒸気が有毒で重い", "無色の気体・空気中の水分で発煙・水と反応して塩化水素を生じる"], correctAnswer: "無色の気体・空気中の水分で発煙・水と反応して塩化水素を生じる" },
+      { id: 5, title: "シアン化カリウム", question: "次のうち、シアン化カリウムの性状として最も適切なものを1つ選びなさい。", options: ["赤褐色の揮発性液体・刺激臭がある・皮膚を腐食しやすい", "白色結晶・水溶液がアルカリ性・酸でシアン化水素を発生する", "黄緑色の気体・刺激臭がある・水に溶けて漂白作用を示す", "無色の揮発性液体・引火しやすい・水に溶けにくい"], correctAnswer: "白色結晶・水溶液がアルカリ性・酸でシアン化水素を発生する" },
+      { id: 6, title: "臭素", question: "次のうち、臭素の性状として最も適切なものを1つ選びなさい。", options: ["赤褐色の液体・刺激臭がある・空気中で蒸気が発生しやすい", "黒紫色の固体・加熱で昇華する・紫色の蒸気を生じる", "黄緑色の気体・刺激臭がある・水に溶けて漂白作用を示す", "橙色の結晶・酸化作用が強い・酸性で緑色に変化しやすい"], correctAnswer: "赤褐色の液体・刺激臭がある・空気中で蒸気が発生しやすい" },
+      { id: 7, title: "フッ化水素酸", question: "次のうち、フッ化水素酸の性状として最も適切なものを1つ選びなさい。", options: ["無色の液体・刺激臭がある・空気中で白煙を生じやすい", "無色〜淡黄色の液体・刺激臭がある・強い酸化性を示す", "無色の液体・刺激臭がある・ガラスを侵す", "無色透明の粘稠な液体・吸湿性が大きい・水と混合で発熱する"], correctAnswer: "無色の液体・刺激臭がある・ガラスを侵す" },
+      { id: 8, title: "塩化亜鉛", question: "次のうち、塩化亜鉛の性状として最も適切なものを1つ選びなさい。", options: ["白色結晶・潮解性が大きい・水に溶けて酸性を示す", "暗紫色の結晶・水溶液が紫色・強い酸化性を示す", "赤褐色の液体・刺激臭がある・蒸気が有毒で重い", "銀白色の液体金属・常温で液体・蒸気が有毒である"], correctAnswer: "白色結晶・潮解性が大きい・水に溶けて酸性を示す" },
+      { id: 9, title: "ピクリン酸", question: "次のうち、ピクリン酸の性状として最も適切なものを1つ選びなさい。", options: ["無色〜淡黄色の液体・刺激臭がある・強い酸化性を示す", "黄緑色の気体・刺激臭がある・水に溶けて漂白作用を示す", "無色の揮発性液体・引火しやすい・空気や光で重合しやすい", "淡黄色の結晶・乾燥で危険性が増す・金属塩が爆発性となる"], correctAnswer: "淡黄色の結晶・乾燥で危険性が増す・金属塩が爆発性となる" },
+      { id: 10, title: "ニコチン", question: "次のうち、ニコチンの性状として最も適切なものを1つ選びなさい。", options: ["暗紫色の結晶・水溶液が紫色・強い酸化性を示す", "無色〜淡黄色の油状液体・特有の臭いがある・空気や光で褐変しやすい", "赤褐色の揮発性液体・刺激臭がある・蒸気が有毒である", "白色固体・潮解性がある・水に溶けると強アルカリ性となる"], correctAnswer: "無色〜淡黄色の油状液体・特有の臭いがある・空気や光で褐変しやすい" },
+      { id: 11, title: "塩酸", question: "次のうち、塩酸（濃塩酸）の性状として最も適切なものを1つ選びなさい。", options: ["無色〜淡黄色の液体・刺激臭と発煙・強い酸化性を示す", "無色透明の粘稠な液体・吸湿性が大きい・水と混合すると発熱する", "無色の液体・刺激臭と白煙・金属と反応して水素を生じる", "無色の水溶液・強いアンモニア臭・アルカリ性を示す"], correctAnswer: "無色の液体・刺激臭と白煙・金属と反応して水素を生じる" },
+      { id: 12, title: "硫酸", question: "次のうち、硫酸（濃硫酸）の性状として最も適切なものを1つ選びなさい。", options: ["黄緑色の気体・刺激臭がある・水に溶けて漂白作用を示す", "無色透明の粘稠な液体・吸湿性が大きい・脱水作用が強い", "赤褐色の液体・刺激臭がある・空気中で蒸気が発生しやすい", "白色固体・潮解性がある・水に溶けると強アルカリ性となる"], correctAnswer: "無色透明の粘稠な液体・吸湿性が大きい・脱水作用が強い" },
+      { id: 13, title: "水酸化ナトリウム", question: "次のうち、水酸化ナトリウムの性状として最も適切なものを1つ選びなさい。", options: ["白色固体・潮解性がある・水に溶けると強アルカリ性となる", "無色の揮発性液体・引火しやすい・空気や光で重合しやすい", "無色〜淡黄色の液体・刺激臭がある・強い酸化性を示す", "無色の結晶・水に溶けて酸性・カルシウム塩の白色沈殿を生じやすい"], correctAnswer: "白色固体・潮解性がある・水に溶けると強アルカリ性となる" },
+      { id: 14, title: "過マンガン酸カリウム", question: "次のうち、過マンガン酸カリウムの性状として最も適切なものを1つ選びなさい。", options: ["白色結晶・潮解性が大きい・水に溶けて酸性を示す", "橙色の結晶・酸化作用が強い・酸性で緑色に変化しやすい", "黒紫色の固体・加熱で昇華する・紫色の蒸気を生じる", "暗紫色の結晶・水溶液が紫色・強い酸化性を示す"], correctAnswer: "暗紫色の結晶・水溶液が紫色・強い酸化性を示す" },
+      { id: 15, title: "二クロム酸カリウム", question: "次のうち、二クロム酸カリウムの性状として最も適切なものを1つ選びなさい。", options: ["暗紫色の結晶・水溶液が紫色・強い酸化性を示す", "橙色の結晶・強い酸化性・酸性で緑色に変化しやすい", "黒紫色の固体・加熱で昇華する・紫色の蒸気を生じる", "淡黄色の結晶・乾燥で危険性が増す・金属塩が爆発性となる"], correctAnswer: "橙色の結晶・強い酸化性・酸性で緑色に変化しやすい" },
+      { id: 16, title: "ヨウ素", question: "次のうち、ヨウ素の性状として最も適切なものを1つ選びなさい。", options: ["黒紫色の結晶・加熱で昇華する・紫色の蒸気を生じる", "赤褐色の液体・刺激臭がある・空気中で蒸気が発生しやすい", "暗紫色の結晶・水溶液が紫色・強い酸化性を示す", "無色〜白色の結晶・特有の臭いがある・温度で液化しやすい"], correctAnswer: "黒紫色の結晶・加熱で昇華する・紫色の蒸気を生じる" },
+      { id: 17, title: "黄リン", question: "次のうち、黄リン（白リン）の性状として最も適切なものを1つ選びなさい。", options: ["橙色の結晶・強い酸化性・酸性で緑色に変化しやすい", "無色透明の粘稠な液体・吸湿性が大きい・水と混合すると発熱する", "淡黄色のろう状固体・水中に保存する・空気中で自然発火しやすい", "黒紫色の固体・加熱で昇華する・紫色の蒸気を生じる"], correctAnswer: "淡黄色のろう状固体・水中に保存する・空気中で自然発火しやすい" },
+      { id: 18, title: "二硫化炭素", question: "次のうち、二硫化炭素の性状として最も適切なものを1つ選びなさい。", options: ["白色固体・潮解性がある・水に溶けると強アルカリ性となる", "無色の揮発性液体・引火しやすい・水に溶けにくい", "無色〜淡黄色の油状液体・空気や光で褐変しやすい・水に溶けにくい", "黄緑色の気体・刺激臭がある・水に溶けて漂白作用を示す"], correctAnswer: "無色の揮発性液体・引火しやすい・水に溶けにくい" },
+      { id: 19, title: "アニリン", question: "次のうち、アニリンの性状として最も適切なものを1つ選びなさい。", options: ["無色透明の粘稠な液体・吸湿性が大きい・脱水作用が強い", "橙色の結晶・強い酸化性・酸性で緑色に変化しやすい", "無色の水溶液・刺激臭がある・保存で白色沈殿を生じることがある", "無色〜淡黄色の油状液体・空気や光で褐色化・水に溶けにくい"], correctAnswer: "無色〜淡黄色の油状液体・空気や光で褐色化・水に溶けにくい" },
+      { id: 20, title: "フェノール", question: "次のうち、フェノールの性状として最も適切なものを1つ選びなさい。", options: ["黒紫色の固体・加熱で昇華する・紫色の蒸気を生じる", "無色〜白色の結晶・特有の臭いがある・温度で液化しやすい", "無色の液体・分解して酸素を発生・酸化作用がある", "淡黄色の液体・塩素臭がある・酸性で塩素ガスを発生しやすい"], correctAnswer: "無色〜白色の結晶・特有の臭いがある・温度で液化しやすい" },
+      { id: 21, title: "ホルマリン", question: "次のうち、ホルマリン（ホルムアルデヒド水溶液）の性状として最も適切なものを1つ選びなさい。", options: ["無色の水溶液・刺激臭がある・保存で白色沈殿を生じることがある", "赤褐色の液体・刺激臭がある・蒸気が有毒で重い", "白色固体・潮解性がある・水に溶けると強アルカリ性となる", "橙色の結晶・強い酸化性・酸性で緑色に変化しやすい"], correctAnswer: "無色の水溶液・刺激臭がある・保存で白色沈殿を生じることがある" },
+      { id: 22, title: "過酸化水素", question: "次のうち、過酸化水素（高濃度）の性状として最も適切なものを1つ選びなさい。", options: ["無色の揮発性液体・引火しやすい・水に溶けにくい", "黄緑色の気体・刺激臭がある・水に溶けて漂白作用を示す", "無色の液体・分解して酸素を発生・酸化作用がある", "無色〜淡黄色の液体・刺激臭と発煙・強い酸化性を示す"], correctAnswer: "無色の液体・分解して酸素を発生・酸化作用がある" },
+      { id: 23, title: "塩素", question: "次のうち、塩素の性状として最も適切なものを1つ選びなさい。", options: ["無色の液体・刺激臭と白煙・金属と反応して水素を生じる", "黄緑色の気体・刺激臭がある・水に溶けて漂白作用を示す", "赤褐色の液体・刺激臭がある・空気中で蒸気が発生しやすい", "無色の水溶液・強いアンモニア臭・アルカリ性を示す"], correctAnswer: "黄緑色の気体・刺激臭がある・水に溶けて漂白作用を示す" },
+      { id: 24, title: "次亜塩素酸ナトリウム水溶液", question: "次のうち、次亜塩素酸ナトリウム水溶液の性状として最も適切なものを1つ選びなさい。", options: ["無色透明の粘稠な液体・吸湿性が大きい・水と混合で発熱する", "暗紫色の結晶・水溶液が紫色・強い酸化性を示す", "無色の液体・刺激臭と白煙・強酸で金属を溶かす", "淡黄色の液体・塩素臭がある・酸性で塩素ガスを発生しやすい"], correctAnswer: "淡黄色の液体・塩素臭がある・酸性で塩素ガスを発生しやすい" },
+      { id: 25, title: "アンモニア水", question: "次のうち、アンモニア水の性状として最も適切なものを1つ選びなさい。", options: ["無色の水溶液・強いアンモニア臭・アルカリ性を示す", "無色〜淡黄色の液体・刺激臭と発煙・強い酸化性を示す", "赤褐色の液体・刺激臭がある・蒸気が有毒で重い", "無色〜白色の結晶・特有の臭いがある・温度で液化しやすい"], correctAnswer: "無色の水溶液・強いアンモニア臭・アルカリ性を示す" },
+      { id: 26, title: "硫化水素", question: "次のうち、硫化水素の性状として最も適切なものを1つ選びなさい。", options: ["黄緑色の気体・刺激臭がある・水に溶けて漂白作用を示す", "無色の気体・腐卵臭がある・空気より重く可燃性がある", "無色の気体・アンモニア臭がある・水に溶けてアルカリ性を示す", "黒紫色の固体・加熱で昇華する・紫色の蒸気を生じる"], correctAnswer: "無色の気体・腐卵臭がある・空気より重く可燃性がある" },
+      { id: 27, title: "シュウ酸", question: "次のうち、シュウ酸（蓚酸）の性状として最も適切なものを1つ選びなさい。", options: ["白色固体・潮解性がある・水に溶けると強アルカリ性となる", "白色結晶・水に溶けやすい・硫酸塩で白色沈殿を生じやすい", "無色の結晶・水に溶けて酸性・カルシウム塩の白色沈殿を生じやすい", "無色透明の粘稠な液体・吸湿性が大きい・脱水作用が強い"], correctAnswer: "無色の結晶・水に溶けて酸性・カルシウム塩の白色沈殿を生じやすい" },
+      { id: 28, title: "酢酸鉛", question: "次のうち、酢酸鉛（鉛(II)酢酸塩）の性状として最も適切なものを1つ選びなさい。", options: ["暗紫色の結晶・水溶液が紫色・強い酸化性を示す", "白色の結晶性固体・水に溶ける・加熱で昇華しやすい", "白色結晶・潮解性が大きい・水に溶けて酸性を示す", "白色結晶・水に溶けやすい・硫酸塩で白色沈殿を生じやすい"], correctAnswer: "白色結晶・水に溶けやすい・硫酸塩で白色沈殿を生じやすい" },
+      { id: 29, title: "三酸化二ヒ素", question: "次のうち、三酸化二ヒ素（亜ヒ酸）の性状として最も適切なものを1つ選びなさい。", options: ["白色の粉末・加熱で昇華しやすい・水にわずかに溶ける", "黒紫色の固体・加熱で昇華する・紫色の蒸気を生じる", "赤褐色の液体・刺激臭がある・蒸気が有毒で重い", "無色の揮発性液体・引火しやすい・空気や光で重合しやすい"], correctAnswer: "白色の粉末・加熱で昇華しやすい・水にわずかに溶ける" },
+      { id: 30, title: "塩化第二水銀", question: "次のうち、塩化第二水銀（塩化水銀(II)）の性状として最も適切なものを1つ選びなさい。", options: ["白色の粉末・加熱で昇華しやすい・水にわずかに溶ける", "白色の結晶性固体・水に溶ける・加熱で昇華しやすい", "白色固体・潮解性がある・水に溶けると強アルカリ性となる", "赤褐色の液体・刺激臭がある・空気中で蒸気が発生しやすい"], correctAnswer: "白色の結晶性固体・水に溶ける・加熱で昇華しやすい" }
+    ];
+
+    // 法規問題（30問）
+    const houkiQuestions = [
+      { id: 1, title: "目的", question: "毒物及び劇物取締法の目的として正しいものはどれか。", options: ["環境保全上の見地から化学物質の排出を規制する", "保健衛生上の見地から、毒物及び劇物について必要な取締を行う", "食品衛生上の見地から、食品添加物の使用を規制する", "労働災害防止の見地から、有機溶剤作業を規制する"], correctAnswer: "保健衛生上の見地から、毒物及び劇物について必要な取締を行う" },
+      { id: 2, title: "定義", question: "次の記述のうち正しいものはどれか。", options: ["「毒物」とは別表第一の物のうち医薬品のみをいう", "「劇物」とは別表第二の物のうち医薬部外品のみをいう", "「特定毒物」とは、毒物のうち別表第三に掲げるものをいう", "「特定毒物」とは、劇物のうち別表第三に掲げるものをいう"], correctAnswer: "「特定毒物」とは、毒物のうち別表第三に掲げるものをいう" },
+      { id: 3, title: "毒物劇物営業者", question: "毒物劇物営業者に含まれる者の組合せとして正しいものはどれか。", options: ["製造業者・輸入業者・販売業者", "製造業者・運送業者・廃棄物処理業者", "輸入業者・使用者・運送業者", "販売業者・使用者・一般消費者"], correctAnswer: "製造業者・輸入業者・販売業者" },
+      { id: 4, title: "販売業の登録", question: "次のうち、毒物又は劇物の販売業の登録を受けた者でなければ原則として行ってはならない行為はどれか。", options: ["研究目的での試薬使用", "毒物又は劇物の販売・授与", "毒物又は劇物の性状試験", "毒物又は劇物を含む廃液の中和処理"], correctAnswer: "毒物又は劇物の販売・授与" },
+      { id: 5, title: "登録更新", question: "登録更新の周期として正しいものはどれか。", options: ["製造業・輸入業：6年ごと／販売業：5年ごと", "製造業・輸入業：5年ごと／販売業：6年ごと", "製造業・輸入業：3年ごと／販売業：3年ごと", "製造業・輸入業：更新不要／販売業：更新不要"], correctAnswer: "製造業・輸入業：5年ごと／販売業：6年ごと" },
+      { id: 6, title: "販売業の種類", question: "毒物劇物販売業の登録の種類として正しいものはどれか。", options: ["一般販売業・農業用品目販売業・特定品目販売業", "一般販売業・医療用販売業・家庭用販売業", "化学品販売業・試薬販売業・農薬販売業", "卸売販売業・小売販売業・通信販売業"], correctAnswer: "一般販売業・農業用品目販売業・特定品目販売業" },
+      { id: 7, title: "取扱責任者の資格", question: "毒物劇物取扱責任者になれる者として正しいものはどれか。", options: ["16歳の毒物劇物取扱者試験合格者", "薬剤師", "麻薬中毒者", "心身の障害により業務を適正に行えない者として省令で定める者"], correctAnswer: "薬剤師" },
+      { id: 8, title: "取扱責任者の欠格", question: "毒物劇物取扱責任者となることができない者として正しいものはどれか。", options: ["薬剤師", "応用化学に関する学課修了者", "18歳未満の者", "毒物劇物取扱者試験合格者"], correctAnswer: "18歳未満の者" },
+      { id: 9, title: "届出期限", question: "販売業者が毒物劇物取扱責任者を置いた（または変更した）場合、届出期限として正しいものはどれか。", options: ["7日以内", "10日以内", "14日以内", "30日以内"], correctAnswer: "30日以内" },
+      { id: 10, title: "盗難・紛失防止", question: "毒物又は劇物の取扱いに関する次の記述のうち正しいものはどれか。", options: ["盗難・紛失防止の措置は努力義務である", "盗難・紛失防止のため必要な措置を講じなければならない", "毒物のみ盗難防止措置が必要で、劇物は不要である", "特定毒物研究者には盗難防止措置の規定は適用されない"], correctAnswer: "盗難・紛失防止のため必要な措置を講じなければならない" },
+      { id: 11, title: "飲食物容器", question: "次のうち正しいものはどれか。", options: ["毒物又は劇物は、飲食物容器を洗浄すれば容器として使用できる", "劇物のみ、飲食物容器の使用が禁止されている", "毒物又は劇物の容器として、飲食物の容器として通常使用される物は使用してはならない", "食品表示法の規定なので毒劇法とは無関係である"], correctAnswer: "毒物又は劇物の容器として、飲食物の容器として通常使用される物は使用してはならない" },
+      { id: 12, title: "表示の色", question: "毒物・劇物の表示（色）として正しい組合せはどれか。", options: ["毒物：白地に赤文字「毒物」／劇物：赤地に白文字「劇物」", "毒物：赤地に白文字「毒物」／劇物：白地に赤文字「劇物」", "毒物：黒地に白文字「毒物」／劇物：黄地に黒文字「劇物」", "毒物・劇物とも色の指定はない"], correctAnswer: "毒物：赤地に白文字「毒物」／劇物：白地に赤文字「劇物」" },
+      { id: 13, title: "場所の表示", question: "貯蔵・陳列場所の表示義務として正しいものはどれか。", options: ["容器のみ表示すればよく、場所の表示義務はない", "貯蔵・陳列場所にも「医薬用外」及び「毒物」または「劇物」を表示しなければならない", "場所の表示は「危険」のみでよい", "場所の表示は毒物のみ必要で、劇物は不要である"], correctAnswer: "貯蔵・陳列場所にも「医薬用外」及び「毒物」または「劇物」を表示しなければならない" },
+      { id: 14, title: "販売時の表示", question: "毒物劇物営業者が毒物又は劇物を販売・授与する場合、容器・被包に表示しなければならない事項として正しいものはどれか。", options: ["名称・成分及び含量", "製造年月日・賞味期限", "原産国・関税分類", "pHのみ"], correctAnswer: "名称・成分及び含量" },
+      { id: 15, title: "解毒剤表示", question: "次の記述のうち正しいものはどれか。", options: ["すべての毒物・劇物について解毒剤名の表示が必須である", "省令で定める毒物・劇物については、解毒剤名の表示が求められる場合がある", "解毒剤名は貯蔵庫にだけ表示すればよい", "解毒剤名の表示義務は食品衛生法に基づく"], correctAnswer: "省令で定める毒物・劇物については、解毒剤名の表示が求められる場合がある" },
+      { id: 16, title: "譲渡手続（営業者間）", question: "毒物劇物営業者が、毒物又は劇物を他の毒物劇物営業者に販売・授与したときに書面に記載しておく事項として正しいものはどれか。", options: ["名称・数量、販売（授与）年月日、譲受人の氏名・職業・住所（法人は名称・所在地）", "名称・色、販売員の氏名、運送会社名", "製造番号、賞味期限、保管温度", "pH、比重、屈折率"], correctAnswer: "名称・数量、販売（授与）年月日、譲受人の氏名・職業・住所（法人は名称・所在地）" },
+      { id: 17, title: "譲渡手続（非営業者）", question: "毒物劇物営業者が、登録を受けた営業者以外の者に毒物又は劇物を販売・授与する場合の手続として正しいものはどれか。", options: ["口頭で注意喚起すれば足り、書面は不要である", "譲受人が必要事項を記載し押印した書面の提出を受けなければならない", "書面は不要だが、写真付き身分証の写しの提出が必須である", "どのような相手にも販売でき、手続は自由である"], correctAnswer: "譲受人が必要事項を記載し押印した書面の提出を受けなければならない" },
+      { id: 18, title: "書面の保存期間", question: "譲渡手続に関する書面等の保存期間として正しいものはどれか。", options: ["1年間", "3年間", "5年間", "10年間"], correctAnswer: "5年間" },
+      { id: 19, title: "交付の制限", question: "毒物劇物営業者が毒物又は劇物を交付してはならない者として正しいものはどれか。", options: ["18歳未満の者", "18歳以上の者", "法人（会社）", "毒物劇物営業者"], correctAnswer: "18歳未満の者" },
+      { id: 20, title: "交付前確認", question: "第三条の四に規定する政令で定める物を交付する場合、事前に確認しなければならない事項として正しいものはどれか。", options: ["年収と勤務先の資本金", "譲受人の氏名及び住所", "譲受人の血液型", "譲受人のSNSアカウント"], correctAnswer: "譲受人の氏名及び住所" },
+      { id: 21, title: "帳簿保存期間", question: "第20問の確認に関する帳簿の保存期間として正しいものはどれか。", options: ["最終記載日から1年間", "最終記載日から3年間", "最終記載日から5年間", "最終記載日から永久保存"], correctAnswer: "最終記載日から5年間" },
+      { id: 22, title: "事故時の届出（漏洩）", question: "毒物又は劇物が飛散・漏れ・流れ出・しみ出等し、不特定又は多数の者に保健衛生上の危害が生ずるおそれがあるときの対応として正しいものはどれか。", options: ["まず社内報告のみ行い、外部通報は不要である", "直ちに保健所・警察署・消防機関へ届け出、必要な応急措置を講じる", "1週間以内に都道府県へ書面報告すればよい", "SNSで注意喚起すれば足りる"], correctAnswer: "直ちに保健所・警察署・消防機関へ届け出、必要な応急措置を講じる" },
+      { id: 23, title: "事故時の届出（盗難）", question: "毒物又は劇物が盗難にあい、又は紛失したときの対応として正しいものはどれか。", options: ["翌月末までに保健所へ報告する", "直ちに警察署に届け出る", "直ちに消防機関に届け出る", "届出義務はない"], correctAnswer: "直ちに警察署に届け出る" },
+      { id: 24, title: "情報提供", question: "毒物又は劇物を販売・授与する際の情報提供に関する記述として適切なものはどれか。", options: ["物理的・化学的性質や取扱い・保管上の注意等の情報提供が求められることがある", "情報提供は一切禁止されている", "口頭説明は違法なので必ず無言で引き渡す", "交付相手が営業者の場合に限り、情報提供が義務付けられる"], correctAnswer: "物理的・化学的性質や取扱い・保管上の注意等の情報提供が求められることがある" },
+      { id: 25, title: "特定毒物の譲渡", question: "特定毒物の譲渡・譲受に関する記述として正しいものはどれか。", options: ["特定毒物は誰でも自由に譲り受けできる", "毒物劇物営業者・特定毒物研究者・特定毒物使用者でなければ、特定毒物を譲り渡し又は譲り受けてはならない", "特定毒物は劇物に分類されるため規制対象外である", "特定毒物は18歳以上なら購入できる"], correctAnswer: "毒物劇物営業者・特定毒物研究者・特定毒物使用者でなければ、特定毒物を譲り渡し又は譲り受けてはならない" },
+      { id: 26, title: "特定毒物研究者", question: "特定毒物研究者の用途制限として正しいものはどれか。", options: ["学術研究以外の用途にも供することができる", "学術研究以外の用途に供してはならない", "用途制限はなく、転売も可能である", "用途制限は都道府県条例でのみ定まる"], correctAnswer: "学術研究以外の用途に供してはならない" },
+      { id: 27, title: "特定毒物使用者", question: "特定毒物使用者の用途制限として正しいものはどれか。", options: ["品目ごとに政令で定める用途以外の用途に供してはならない", "研究者と同じく学術研究目的なら用途自由である", "用途制限はない", "毒物劇物取扱者試験合格者なら誰でも特定毒物使用者になれる"], correctAnswer: "品目ごとに政令で定める用途以外の用途に供してはならない" },
+      { id: 28, title: "特定毒物の基準", question: "特定毒物に関する次の記述のうち正しいものはどれか。", options: ["特定毒物使用者には、使用できる特定毒物以外の特定毒物も自由に譲り渡せる", "特定毒物の品質・着色・表示の基準が定められた場合、その基準に適合しない特定毒物でも譲り渡せる", "特定毒物研究者等は、特定毒物使用者に対し、その者が使用できる特定毒物以外を譲り渡してはならない", "特定毒物は「表示」義務がない"], correctAnswer: "特定毒物研究者等は、特定毒物使用者に対し、その者が使用できる特定毒物以外を譲り渡してはならない" },
+      { id: 29, title: "販売業登録と貯蔵", question: "次の記述のうち正しいものはどれか。", options: ["販売業の登録がなくても、販売目的での貯蔵・運搬・陳列はできる", "販売業の登録がなくても、授与目的での貯蔵・運搬・陳列はできる", "販売業の登録がなければ、販売・授与だけでなく、販売若しくは授与の目的での貯蔵・運搬・陳列も原則できない", "販売業の登録は毒物にのみ必要で、劇物は不要である"], correctAnswer: "販売業の登録がなければ、販売・授与だけでなく、販売若しくは授与の目的での貯蔵・運搬・陳列も原則できない" },
+      { id: 30, title: "小分け時の表示", question: "毒物又は劇物を別容器に小分けして保存する場合の表示として適切なものはどれか。", options: ["元の容器にだけ表示があればよく、小分け容器は不要", "小分け容器にも、毒物・劇物として必要な表示を行う必要がある", "小分けした時点で毒劇法の対象外になる", "小分け容器には「危険」だけ表示すれば足りる"], correctAnswer: "小分け容器にも、毒物・劇物として必要な表示を行う必要がある" }
+    ];
+
+    // 貯蔵問題（30問）
+    const chozouQuestions = [
+      { id: 1, title: "劇物の場所表示", question: "毒物及び劇物取締法第12条第3項に基づき、劇物の貯蔵場所に表示しなければならない文字として正しいものはどれか。", options: ["「医薬用外」の文字及び「劇物」の文字", "「医薬用外」の文字及び「劇」の文字", "「医薬部外品」の文字及び「劇物」の文字", "「医薬部外品」の文字及び「劇」の文字"], correctAnswer: "「医薬用外」の文字及び「劇物」の文字" },
+      { id: 2, title: "毒物の場所表示", question: "毒物の貯蔵場所に表示すべき文字として正しいものはどれか。", options: ["「医薬用外」の文字及び「毒物」の文字", "「医薬用外」の文字及び「毒」の文字", "「医薬部外品」の文字及び「毒物」の文字", "「医薬部外品」の文字及び「毒」の文字"], correctAnswer: "「医薬用外」の文字及び「毒物」の文字" },
+      { id: 3, title: "容器と場所の表示", question: "毒物・劇物の容器・被包への表示と、貯蔵・陳列場所への表示に関する説明として正しいものはどれか。", options: ["容器表示は色指定なし、場所表示は赤地・白地の色指定がある", "容器表示は毒物が赤地白字、劇物が白地赤字で、場所表示は「医薬用外」と「毒物／劇物」を表示する", "容器表示は毒物が白地赤字、劇物が赤地白字で、場所表示は「危険」を表示する", "容器表示も場所表示も「医薬用外」は不要である"], correctAnswer: "容器表示は毒物が赤地白字、劇物が白地赤字で、場所表示は「医薬用外」と「毒物／劇物」を表示する" },
+      { id: 4, title: "盗難・紛失防止", question: "毒物及び劇物取締法第11条に関する説明として正しいものはどれか。", options: ["盗難・紛失防止措置は努力義務である", "毒物劇物営業者等は、盗難・紛失を防ぐのに必要な措置を講じなければならない", "毒物のみ対象で、劇物は対象外である", "研究所は対象外である"], correctAnswer: "毒物劇物営業者等は、盗難・紛失を防ぐのに必要な措置を講じなければならない" },
+      { id: 5, title: "飲食物容器", question: "毒物又は厚生労働省令で定める劇物について、容器に関する説明として正しいものはどれか。", options: ["洗浄すれば飲食物容器を容器として使用できる", "毒物についてのみ飲食物容器の使用が禁止される", "毒物又は厚生労働省令で定める劇物は、飲食物容器として通常使用される物を容器として使用してはならない", "劇物についてのみ飲食物容器の使用が禁止される"], correctAnswer: "毒物又は厚生労働省令で定める劇物は、飲食物容器として通常使用される物を容器として使用してはならない" },
+      { id: 6, title: "貯蔵設備：区分", question: "毒物及び劇物取締法施行規則（製造所等の設備）における貯蔵設備の基準として正しいものはどれか。", options: ["毒物・劇物とその他の物は、同じ棚で混載してよい", "毒物又は劇物とその他の物とを区分して貯蔵できること", "毒物は区分するが、劇物は不要である", "区分は不要だが、床材のみ規定がある"], correctAnswer: "毒物又は劇物とその他の物とを区分して貯蔵できること" },
+      { id: 7, title: "貯蔵設備：容器", question: "貯蔵用のタンク、ドラム缶等に関する基準として正しいものはどれか。", options: ["漏れやしみ出しのおそれがないものであること", "金属製でなければならない", "透明で中身が見えることが必須である", "口が広いものが必須である"], correctAnswer: "漏れやしみ出しのおそれがないものであること" },
+      { id: 8, title: "貯蔵設備：施錠", question: "毒物又は劇物を貯蔵する場所の設備として正しいものはどれか。", options: ["施錠設備は不要である", "施錠設備があること（ただし性質上施錠できない場合を除く）", "監視カメラがあれば施錠は不要である", "施錠設備は毒物のみ必要である"], correctAnswer: "施錠設備があること（ただし性質上施錠できない場合を除く）" },
+      { id: 9, title: "施錠できない場合", question: "貯蔵場所が性質上、施錠できない場合の基準として正しいものはどれか。", options: ["周囲に堅固なさく（柵）を設ける", "「危険」の張り紙だけでよい", "夜間のみ施錠できればよい", "施錠できない貯蔵は全面的に禁止である"], correctAnswer: "周囲に堅固なさく（柵）を設ける" },
+      { id: 10, title: "鍵の管理", question: "毒物・劇物の盗難紛失防止の留意事項として示されている内容に含まれるものはどれか。", options: ["鍵の管理者を選任する", "鍵は誰でも取り出せる場所に置く", "鍵の受け渡し記録は不要である", "施錠よりも掲示物を重視すべきである"], correctAnswer: "鍵の管理者を選任する" },
+      { id: 11, title: "換気：低所滞留", question: "四塩化炭素など、蒸気が空気より重く低所に滞留しやすい物質の保管について最も適切なものはどれか。", options: ["地下室など換気の悪い場所で保管するのが望ましい", "低所に滞留しやすいので、地下室など換気の悪い場所での保管は避ける", "蒸気が軽いので高所に置くのが必須である", "換気の必要はない"], correctAnswer: "低所に滞留しやすいので、地下室など換気の悪い場所での保管は避ける" },
+      { id: 12, title: "可燃性液体", question: "引火性（可燃性）のある有機溶剤の貯蔵として最も適切なものはどれか。", options: ["火気・熱源の近くに置き、すぐ使えるようにする", "密栓し、火気・熱源から離した換気のよい場所に貯蔵する", "直射日光が当たる窓際に置く", "酸化剤と同じ棚にまとめて置く"], correctAnswer: "密栓し、火気・熱源から離した換気のよい場所に貯蔵する" },
+      { id: 13, title: "酸化剤", question: "過マンガン酸カリウム等の強い酸化剤の貯蔵として適切なものはどれか。", options: ["有機物・可燃物・還元剤と同じ場所にまとめて保管する", "乾燥した場所で、可燃物や還元剤から分けて保管する", "金属粉末と混載する", "油紙で包んで保管する"], correctAnswer: "乾燥した場所で、可燃物や還元剤から分けて保管する" },
+      { id: 14, title: "硝酸", question: "濃硝酸の貯蔵として最も適切なものはどれか。", options: ["有機溶剤や還元性物質と同じ保管庫に置く", "直射日光の当たる窓際で保管する", "他の可燃物・有機物等と分け、密栓して適切に保管する", "金属粉末と同じ容器に入れて保管する"], correctAnswer: "他の可燃物・有機物等と分け、密栓して適切に保管する" },
+      { id: 15, title: "酸とアルカリ", question: "酸類とアルカリ類の貯蔵として正しいものはどれか。", options: ["反応しないので同じ棚でよい", "混合すると発熱等の危険があるため、基本は分けて保管する", "分ける必要はないが、ラベルだけ見えるようにする", "酸とアルカリは同一容器に混合して保管する"], correctAnswer: "混合すると発熱等の危険があるため、基本は分けて保管する" },
+      { id: 16, title: "シアン化物", question: "シアン化物（無機シアン化合物等）の貯蔵として適切なものはどれか。", options: ["酸類と同じ棚で保管する", "酸と接触すると有毒ガス発生のおそれがあるので、酸類と分けて保管する", "揮発しないので開栓状態で保管する", "食品容器に小分けして保管する"], correctAnswer: "酸と接触すると有毒ガス発生のおそれがあるので、酸類と分けて保管する" },
+      { id: 17, title: "次亜塩素酸塩", question: "次亜塩素酸ナトリウム水溶液（塩素系漂白剤）の貯蔵として最も適切なものはどれか。", options: ["酸性洗浄剤と同じ場所で保管する", "直射日光が当たる高温部で保管する", "酸と混ざらないよう分け、冷暗所で保管する", "金属粉と混載する"], correctAnswer: "酸と混ざらないよう分け、冷暗所で保管する" },
+      { id: 18, title: "過酸化水素", question: "過酸化水素の貯蔵として適切なものはどれか。", options: ["金属粉末と同じ棚に置く", "汚れた容器に移し替えて保管する", "直射日光下で保管する", "直射日光や高温を避け、汚染（異物混入）を防いで保管する"], correctAnswer: "直射日光や高温を避け、汚染（異物混入）を防いで保管する" },
+      { id: 19, title: "臭素", question: "臭素の貯蔵として適切なものはどれか。", options: ["揮発しにくいので開栓保管してよい", "密栓し、換気のよい冷暗所で保管する", "飲料用のガラスびんに入れて保管する", "可燃性溶剤と同一容器に混合して保管する"], correctAnswer: "密栓し、換気のよい冷暗所で保管する" },
+      { id: 20, title: "塩素ガス", question: "塩素ガスのボンベ等の貯蔵として適切なものはどれか。", options: ["直射日光下で加熱して圧力を上げる", "転倒防止措置を行い、換気のよい場所で保管する", "密閉した狭い部屋に保管する", "酸類の近くに置く"], correctAnswer: "転倒防止措置を行い、換気のよい場所で保管する" },
+      { id: 21, title: "アンモニア水", question: "アンモニア水の貯蔵として適切なものはどれか。", options: ["酸類の近くに置く", "開栓して揮散させながら保管する", "密栓し、換気のよい場所で酸類と分けて保管する", "直射日光下で保管する"], correctAnswer: "密栓し、換気のよい場所で酸類と分けて保管する" },
+      { id: 22, title: "フッ化水素酸の容器", question: "フッ化水素酸の容器・保管に関する説明として適切なものはどれか。", options: ["ガラス容器が最適である", "ガラスを侵す性質があるため、適切な材質（例：樹脂容器）で保管する", "金属容器のみ使用できる", "開栓保管が望ましい"], correctAnswer: "ガラスを侵す性質があるため、適切な材質（例：樹脂容器）で保管する" },
+      { id: 23, title: "黄リン", question: "黄リン（白リン）の保管として最も適切なものはどれか。", options: ["空気中で乾燥させて保管する", "空気との接触を避けるため、水中に保存する", "可燃物の上に置いて保管する", "直射日光下で保管する"], correctAnswer: "空気との接触を避けるため、水中に保存する" },
+      { id: 24, title: "ピクリン酸", question: "ピクリン酸の保管として適切なものはどれか。", options: ["乾燥状態で放置する", "金属容器に入れて保管する", "乾燥させないよう注意し、適切に保管する", "強塩基と同一容器に混合して保管する"], correctAnswer: "乾燥させないよう注意し、適切に保管する" },
+      { id: 25, title: "水酸化ナトリウム", question: "固体の水酸化ナトリウムの保管として適切なものはどれか。", options: ["潮解性があるため、密栓して湿気を避けて保管する", "水と接触させておくと安全である", "酸と同じ棚に混載する", "食品容器に小分けして保管する"], correctAnswer: "潮解性があるため、密栓して湿気を避けて保管する" },
+      { id: 26, title: "ホルマリン", question: "ホルマリンの保管として適切なものはどれか。", options: ["開栓して換気扇のない室内に置く", "密栓し、換気に配慮して保管する", "直射日光の当たる場所に置く", "酸化剤と混合して保管する"], correctAnswer: "密栓し、換気に配慮して保管する" },
+      { id: 27, title: "水銀", question: "水銀の保管として適切なものはどれか。", options: ["ふたのない容器に入れて保管する", "密閉性のある容器に入れ、こぼれに備えた受け皿等に置いて保管する", "排水口の近くに置く", "紙に染み込ませて保管する"], correctAnswer: "密閉性のある容器に入れ、こぼれに備えた受け皿等に置いて保管する" },
+      { id: 28, title: "小分け・移し替え", question: "毒物・劇物を別の容器に小分け（移し替え）して保管する場合として適切なものはどれか。", options: ["元容器に表示があれば、小分け容器は無表示でよい", "小分け容器にも必要な表示を行い、誤飲等を防ぐ", "飲食物容器を使うと分かりやすい", "無表示で鍵付き保管庫に入れればよい"], correctAnswer: "小分け容器にも必要な表示を行い、誤飲等を防ぐ" },
+      { id: 29, title: "貯蔵庫の要件", question: "毒物・劇物の貯蔵場所として最も適切なものはどれか。", options: ["他の物品と混在した棚（施錠なし）", "毒劇物専用として区分され、施錠でき、表示がある場所", "共有の休憩室（表示のみ）", "出入口は施錠されているが、表示は不要な場所"], correctAnswer: "毒劇物専用として区分され、施錠でき、表示がある場所" },
+      { id: 30, title: "在庫管理", question: "盗難・紛失防止の観点で、在庫量の定期点検を行う意義として適切なものはどれか。", options: ["盗難・紛失の早期発見や、不要在庫の把握につながる", "ラベル表示が不要になる", "施錠が不要になる", "交付制限（18歳未満等）が不要になる"], correctAnswer: "盗難・紛失の早期発見や、不要在庫の把握につながる" }
+    ];
+
+    // 基礎化学問題（30問）
+    const kagakuQuestions = [
+      { id: 1, title: "原子番号", question: "原子番号が表すものとして正しいのはどれか。", options: ["中性子数", "陽子数", "質量数", "電子の軌道数"], correctAnswer: "陽子数" },
+      { id: 2, title: "同位体", question: "同位体（アイソトープ）の説明として正しいのはどれか。", options: ["原子番号が異なり、質量数が同じ", "原子番号が同じで、質量数が異なる", "元素記号が異なるが、電子数が同じ", "電子数が異なるが、中性子数が同じ"], correctAnswer: "原子番号が同じで、質量数が異なる" },
+      { id: 3, title: "イオンの電子数", question: "原子番号17の塩素原子 Cl が塩化物イオン Cl⁻ になったときの電子数はどれか。", options: ["16", "17", "18", "34"], correctAnswer: "18" },
+      { id: 4, title: "アボガドロ定数", question: "アボガドロ定数を 6.0×10²³ mol⁻¹ とすると、0.50 mol の水分子の個数はどれか。", options: ["1.2×10²³ 個", "3.0×10²³ 個", "6.0×10²³ 個", "1.2×10²⁴ 個"], correctAnswer: "3.0×10²³ 個" },
+      { id: 5, title: "モルと質量", question: "塩化ナトリウム（NaCl）の式量を 58.5 とする。0.10 mol の NaCl の質量として正しいのはどれか。", options: ["0.585 g", "5.85 g", "58.5 g", "585 g"], correctAnswer: "5.85 g" },
+      { id: 6, title: "モル濃度", question: "5.85 g の NaCl を水に溶かして 1.00 L としたときのモル濃度（mol/L）はどれか（式量58.5）。", options: ["0.010 M", "0.10 M", "1.0 M", "10 M"], correctAnswer: "0.10 M" },
+      { id: 7, title: "希釈", question: "2.0 M の塩酸 50 mL を水で薄めて全量 200 mL にした。希釈後の濃度として正しいのはどれか。", options: ["0.10 M", "0.50 M", "1.0 M", "8.0 M"], correctAnswer: "0.50 M" },
+      { id: 8, title: "質量％濃度", question: "溶質10 g と水90 gからなる溶液の質量％濃度として正しいのはどれか。", options: ["1%", "10%", "50%", "90%"], correctAnswer: "10%" },
+      { id: 9, title: "ppm", question: "水溶液において 1 mg/L は概ね何 ppm に相当するか。", options: ["0.001 ppm", "0.01 ppm", "1 ppm", "1000 ppm"], correctAnswer: "1 ppm" },
+      { id: 10, title: "溶液調製", question: "0.20 M の NaOH 水溶液 250 mL を作りたい。必要な NaOH の質量として正しいのはどれか（式量40.0）。", options: ["0.20 g", "1.0 g", "2.0 g", "5.0 g"], correctAnswer: "2.0 g" },
+      { id: 11, title: "pH（強酸）", question: "0.010 M の塩酸（強酸）の pH として最も適切なのはどれか。", options: ["1", "2", "12", "13"], correctAnswer: "2" },
+      { id: 12, title: "pH（強塩基）", question: "0.0010 M の水酸化ナトリウム（強塩基）の pH として最も適切なのはどれか。", options: ["3", "7", "11", "13"], correctAnswer: "11" },
+      { id: 13, title: "中和（1価）", question: "0.10 M の塩酸 25.0 mL を中和するのに必要な 0.10 M の NaOH は何 mL か。", options: ["12.5 mL", "25.0 mL", "50.0 mL", "100 mL"], correctAnswer: "25.0 mL" },
+      { id: 14, title: "中和（2価酸）", question: "0.50 M の硫酸 10.0 mL を完全中和するのに必要な 0.10 M の NaOH は何 mL か。", options: ["50 mL", "100 mL", "200 mL", "500 mL"], correctAnswer: "100 mL" },
+      { id: 15, title: "緩衝液", question: "緩衝液（pH変化を抑える溶液）として最も適切な組合せはどれか。", options: ["塩酸＋塩化ナトリウム", "酢酸＋酢酸ナトリウム", "水酸化ナトリウム＋塩化ナトリウム", "硫酸＋硫酸ナトリウム"], correctAnswer: "酢酸＋酢酸ナトリウム" },
+      { id: 16, title: "化学反応式の係数", question: "反応式 __Al + __HCl → __AlCl₃ + __H₂ を係数で整えるとき、正しい係数の組合せはどれか。", options: ["1, 3, 1, 1", "2, 3, 2, 3", "2, 6, 2, 3", "3, 2, 3, 1"], correctAnswer: "2, 6, 2, 3" },
+      { id: 17, title: "限定試薬", question: "反応 2H₂ + O₂ → 2H₂O において、H₂ が 4 mol、O₂ が 1 mol ある。限定試薬はどれか。", options: ["H₂", "O₂", "H₂O", "限定試薬は存在しない"], correctAnswer: "O₂" },
+      { id: 18, title: "標準状態の気体", question: "標準状態（0℃、1 atm）で 1 mol の理想気体が占める体積として正しいのはどれか。", options: ["2.24 L", "11.2 L", "22.4 L", "44.8 L"], correctAnswer: "22.4 L" },
+      { id: 19, title: "気体の状態方程式", question: "気体定数 R=0.082 L·atm/(mol·K) とする。1 atm、300 K で 0.50 mol の理想気体の体積として正しいのはどれか。", options: ["6.15 L", "12.3 L", "24.6 L", "49.2 L"], correctAnswer: "12.3 L" },
+      { id: 20, title: "分圧", question: "全圧 2.0 atm の気体混合物で、酸素のモル分率が 0.21 のとき、酸素の分圧はどれか。", options: ["0.21 atm", "0.42 atm", "1.6 atm", "2.0 atm"], correctAnswer: "0.42 atm" },
+      { id: 21, title: "酸化数（H₂SO₄）", question: "硫酸 H₂SO₄ 中の硫黄 S の酸化数として正しいのはどれか。", options: ["−2", "0", "+4", "+6"], correctAnswer: "+6" },
+      { id: 22, title: "酸化数（KMnO₄）", question: "過マンガン酸カリウム KMnO₄ 中のマンガン Mn の酸化数として正しいのはどれか。", options: ["+2", "+4", "+7", "+8"], correctAnswer: "+7" },
+      { id: 23, title: "酸化・還元", question: "反応 Zn + Cu²⁺ → Zn²⁺ + Cu において酸化されるのはどれか。", options: ["Zn", "Cu²⁺", "Zn²⁺", "Cu"], correctAnswer: "Zn" },
+      { id: 24, title: "酸化剤", question: "反応 2Fe²⁺ + Cl₂ → 2Fe³⁺ + 2Cl⁻ において酸化剤はどれか。", options: ["Fe²⁺", "Fe³⁺", "Cl₂", "Cl⁻"], correctAnswer: "Cl₂" },
+      { id: 25, title: "電池の極", question: "ダニエル電池 Zn|Zn²⁺||Cu²⁺|Cu で、陽極（アノード）として正しいのはどれか。", options: ["Cu 電極", "Zn 電極", "両方とも陽極", "陽極は存在しない"], correctAnswer: "Zn 電極" },
+      { id: 26, title: "反応速度", question: "一般に反応速度を大きくする要因として最も適切なのはどれか。", options: ["温度を下げる", "反応物の濃度を上げる", "反応物を希釈する", "表面積を小さくする"], correctAnswer: "反応物の濃度を上げる" },
+      { id: 27, title: "触媒", question: "触媒に関する説明として正しいものはどれか。", options: ["反応の活性化エネルギーを高くする", "反応速度を上げるが、平衡定数は変えない", "反応後に必ず消費される", "生成物の収率を理論収率以上にする"], correctAnswer: "反応速度を上げるが、平衡定数は変えない" },
+      { id: 28, title: "沈殿", question: "AgNO₃ 水溶液と NaCl 水溶液を混合したとき、生成しやすい沈殿として正しいのはどれか。", options: ["AgCl", "NaNO₃", "AgNO₃", "NaCl"], correctAnswer: "AgCl" },
+      { id: 29, title: "化学平衡", question: "反応 N₂ + 3H₂ ⇌ 2NH₃（気体）において、圧力を上げたとき平衡が移動する向きとして正しいのはどれか。", options: ["左（反応物側）", "右（生成物側）", "移動しない", "温度を上げないと判断できない"], correctAnswer: "右（生成物側）" },
+      { id: 30, title: "官能基", question: "次のうち、エステルに該当する物質はどれか。", options: ["CH₃COOH", "C₂H₅OH", "CH₃COOCH₂CH₃", "CH₃CHO"], correctAnswer: "CH₃COOCH₂CH₃" }
+    ];
+
+    const categoryNames = {
+      seijou: "⚗️ 性状",
+      houki: "📜 法規",
+      chozou: "🏠 貯蔵",
+      kagaku: "🧪 基礎化学"
+    };
+
+    let selectedCategory = null;
+    let mode = null;
+    let questions = [];
+    let currentQuestion = 0;
+    let selectedAnswers = {};
+    let showAnswer = false;
+    let shuffledOptionsMap = {};
+
+    function shuffleArray(array) {
+      const shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    function selectCategory(category) {
+      selectedCategory = category;
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.category === category);
+      });
+      document.getElementById('start-normal').disabled = false;
+      document.getElementById('start-random').disabled = false;
+    }
+
+    function shuffleOptionsForQuestion(questionIndex) {
+      const q = questions[questionIndex];
+      const shuffledOptions = shuffleArray(q.options);
+      const correctIndex = shuffledOptions.indexOf(q.correctAnswer);
+      shuffledOptionsMap[questionIndex] = { options: shuffledOptions, correctIndex: correctIndex };
+    }
+
+    function getQuestionsByCategory() {
+      if (selectedCategory === 'seijou') return seijouQuestions;
+      if (selectedCategory === 'houki') return houkiQuestions;
+      if (selectedCategory === 'chozou') return chozouQuestions;
+      if (selectedCategory === 'kagaku') return kagakuQuestions;
+      return [];
+    }
+
+    function prepareQuestions(isRandom) {
+      let qs = getQuestionsByCategory().map(q => ({...q}));
+      if (isRandom) { qs = shuffleArray(qs); }
+      return qs;
+    }
+
+    function startQuiz(selectedMode) {
+      if (!selectedCategory) return;
+      mode = selectedMode;
+      questions = prepareQuestions(mode === 'random');
+      currentQuestion = 0;
+      selectedAnswers = {};
+      showAnswer = false;
+      shuffledOptionsMap = {};
+      for (let i = 0; i < questions.length; i++) { shuffleOptionsForQuestion(i); }
+
+      document.getElementById('mode-select').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      document.getElementById('results-screen').classList.add('hidden');
+
+      const categoryName = categoryNames[selectedCategory];
+      document.getElementById('quiz-title').textContent = `${categoryName} 練習問題`;
+      document.getElementById('category-badge').textContent = categoryName;
+
+      const modeBadge = document.getElementById('mode-badge');
+      const shuffleBtn = document.getElementById('shuffle-btn');
+      if (mode === 'random') {
+        modeBadge.textContent = '🎲 ランダム';
+        modeBadge.className = 'mode-badge mode-badge-random';
+        shuffleBtn.classList.remove('hidden');
+      } else {
+        modeBadge.textContent = '📋 順番';
+        modeBadge.className = 'mode-badge mode-badge-normal';
+        shuffleBtn.classList.add('hidden');
+      }
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[currentQuestion];
+      const shuffled = shuffledOptionsMap[currentQuestion];
+
+      const progressHtml = questions.map((_, i) => {
+        let className = 'progress-btn';
+        if (i === currentQuestion) { className += ' current'; }
+        else if (selectedAnswers[i] !== undefined) { className += ' answered'; }
+        else { className += ' unanswered'; }
+        return `<button class="${className}" onclick="jumpTo(${i})">${i + 1}</button>`;
+      }).join('');
+      document.getElementById('progress').innerHTML = progressHtml;
+
+      document.getElementById('question-number').textContent = `${currentQuestion + 1} / ${questions.length}`;
+      document.getElementById('question-title').textContent = q.title;
+      document.getElementById('original-number').textContent = `元の問題番号: 第${q.id}問`;
+      document.getElementById('question-text').textContent = q.question;
+
+      const optionsHtml = shuffled.options.map((option, i) => {
+        let className = 'option-btn';
+        let numberContent = i + 1;
+        if (showAnswer) {
+          if (i === shuffled.correctIndex) { className += ' correct'; numberContent = '○'; }
+          else if (selectedAnswers[currentQuestion] === i) { className += ' incorrect'; numberContent = '×'; }
+          else { className += ' dimmed'; }
+        } else if (selectedAnswers[currentQuestion] === i) { className += ' selected'; }
+        return `<button class="${className}" onclick="selectOption(${i})" ${showAnswer ? 'disabled' : ''}><span class="option-number">${numberContent}</span><span class="option-text">${option}</span></button>`;
+      }).join('');
+      document.getElementById('options').innerHTML = optionsHtml;
+
+      const feedback = document.getElementById('feedback');
+      if (showAnswer) {
+        const isCorrect = selectedAnswers[currentQuestion] === shuffled.correctIndex;
+        feedback.classList.remove('hidden');
+        feedback.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+        if (isCorrect) {
+          feedback.innerHTML = `<div class="feedback-title"><span class="feedback-icon">🎉</span>正解です！</div>`;
+        } else {
+          feedback.innerHTML = `<div class="feedback-title"><span class="feedback-icon">💡</span>不正解です</div><p class="feedback-answer">正解は <strong>${q.correctAnswer}</strong> です。</p>`;
+        }
+      } else { feedback.classList.add('hidden'); }
+
+      document.getElementById('prev-btn').disabled = currentQuestion === 0;
+      const checkBtn = document.getElementById('check-btn');
+      const nextBtnCenter = document.getElementById('next-btn-center');
+      if (showAnswer) {
+        checkBtn.classList.add('hidden');
+        nextBtnCenter.classList.remove('hidden');
+        nextBtnCenter.textContent = currentQuestion === questions.length - 1 ? '結果を見る →' : '次へ →';
+      } else {
+        checkBtn.classList.remove('hidden');
+        nextBtnCenter.classList.add('hidden');
+        checkBtn.disabled = selectedAnswers[currentQuestion] === undefined;
+      }
+      document.getElementById('next-btn').disabled = currentQuestion === questions.length - 1 && !showAnswer;
+      document.getElementById('progress-text').textContent = `${Object.keys(selectedAnswers).length} / ${questions.length} 問回答済み`;
+    }
+
+    function selectOption(index) { if (!showAnswer) { selectedAnswers[currentQuestion] = index; renderQuestion(); } }
+    function checkAnswer() { showAnswer = true; renderQuestion(); }
+    function nextQuestion() { showAnswer = false; if (currentQuestion < questions.length - 1) { currentQuestion++; renderQuestion(); } else { showResults(); } }
+    function prevQuestion() { if (currentQuestion > 0) { showAnswer = false; currentQuestion--; renderQuestion(); } }
+    function jumpTo(index) { showAnswer = false; currentQuestion = index; renderQuestion(); }
+
+    function showResults() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('results-screen').classList.remove('hidden');
+      let correct = 0;
+      questions.forEach((q, i) => { if (selectedAnswers[i] === shuffledOptionsMap[i].correctIndex) correct++; });
+      const percentage = Math.round((correct / questions.length) * 100);
+      document.getElementById('results-icon').textContent = percentage >= 80 ? '🎉' : percentage >= 60 ? '👍' : '📚';
+      
+      document.getElementById('results-category').textContent = categoryNames[selectedCategory];
+
+      const resultsMode = document.getElementById('results-mode');
+      if (mode === 'random') {
+        resultsMode.textContent = '🎲 ランダムモード';
+        resultsMode.style.background = 'linear-gradient(135deg, #f39c12, #e74c3c)';
+        document.getElementById('reshuffle-btn').classList.remove('hidden');
+      } else {
+        resultsMode.textContent = '📋 順番モード';
+        resultsMode.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+        document.getElementById('reshuffle-btn').classList.add('hidden');
+      }
+      const scoreEl = document.getElementById('results-score');
+      scoreEl.textContent = `${correct} / ${questions.length}`;
+      scoreEl.className = `results-score ${percentage >= 80 ? 'high' : percentage >= 60 ? 'medium' : 'low'}`;
+      document.getElementById('results-percentage').textContent = `正答率: ${percentage}%`;
+      const gridHtml = questions.map((q, i) => {
+        const wasAnswered = selectedAnswers[i] !== undefined;
+        const wasCorrect = selectedAnswers[i] === shuffledOptionsMap[i].correctIndex;
+        let className = 'result-item';
+        let mark = '−';
+        if (wasAnswered) { className += wasCorrect ? ' correct' : ' incorrect'; mark = wasCorrect ? '○' : '×'; }
+        else { className += ' unanswered'; }
+        return `<div class="${className}"><div class="result-item-title">${q.title}</div><div class="result-item-mark">${mark}</div></div>`;
+      }).join('');
+      document.getElementById('results-grid').innerHTML = gridHtml;
+    }
+
+    function reshuffleQuiz() {
+      questions = prepareQuestions(true);
+      currentQuestion = 0;
+      selectedAnswers = {};
+      showAnswer = false;
+      shuffledOptionsMap = {};
+      for (let i = 0; i < questions.length; i++) { shuffleOptionsForQuestion(i); }
+      document.getElementById('results-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function resetQuiz() {
+      selectedCategory = null;
+      mode = null;
+      questions = [];
+      currentQuestion = 0;
+      selectedAnswers = {};
+      showAnswer = false;
+      shuffledOptionsMap = {};
+      document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('selected'));
+      document.getElementById('start-normal').disabled = true;
+      document.getElementById('start-random').disabled = true;
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('results-screen').classList.add('hidden');
+      document.getElementById('mode-select').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
